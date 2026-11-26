@@ -3,88 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Social</title>
+<title></title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#0e0f13;--card:#171921;--line:#252835;--text:#f2f3f7;--mute:#8b90a3;--acc:#6c7bff;--gold:#ffc54d;--red:#ff5a6a}
+:root{--bg:#000;--card:#121212;--line:#262626;--text:#f5f5f5;--mute:#a8a8a8;--acc:#0095f6;--red:#ff3040;--bar:rgba(24,24,24,.86)}
+:root[data-theme=light]{--bg:#fff;--card:#f5f5f5;--line:#dbdbdb;--text:#161616;--mute:#737373;--bar:rgba(255,255,255,.9)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--text);font:15px/1.4 system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-#view{flex:1;overflow-y:auto;padding:12px}
-nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;color:var(--mute);padding:8px 0;font-size:11px}
-nav button.on{color:var(--acc)}
-nav button b{display:block;font-size:20px;line-height:1.3}
-nav button.add b{color:#fff;background:var(--acc);border-radius:12px;width:44px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
-.row{display:flex;align-items:center;gap:10px;padding:10px 12px}
-.av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--line);flex:none}
-.av.big{width:88px;height:88px;margin-bottom:8px}
-.tag{margin-left:auto;color:var(--gold)}
-.media{width:100%;max-height:70vh;object-fit:cover;display:block;background:#000}
-.cap{padding:8px 12px 12px}
-input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;font:inherit;margin-bottom:10px}
-.pri{width:100%;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;margin-bottom:8px}
-.pri.alt{background:var(--card);border:1px solid var(--line)}
-.sm{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px 12px;font:inherit}
+html{font-size:15px}
+body{background:var(--bg);color:var(--text);font:1rem/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#view{flex:1;overflow-y:auto;padding:12px 14px}
+#view.flush{padding:0;overflow:hidden;position:relative}
+nav{display:flex;justify-content:space-around;align-items:center;margin:6px 14px calc(12px + env(safe-area-inset-bottom));padding:8px 6px;background:var(--bar);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:32px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+nav button{background:none;border:0;color:var(--text);opacity:.5;padding:8px 14px;display:grid;place-items:center}
+nav button.on{opacity:1}
+nav svg{width:26px;height:26px}
+.card{margin-bottom:24px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0}
+.row b{font-weight:600}
+.row .sm,.end{margin-left:auto}
+.end{display:flex;gap:8px;align-items:center}
+.av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--line);flex:none}
+.av.big{width:86px;height:86px}
+.center .av{margin-bottom:12px}
+.thumb{width:40px;height:40px;border-radius:8px;object-fit:cover}
+.vt{margin-left:4px;vertical-align:-2px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:1.25rem;font-weight:700}
+.ico{background:none;border:0;color:var(--text);display:grid;place-items:center;padding:4px}
+.bubble{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;flex:none}
+.bubble.red{background:var(--red)}
+.search{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;color:var(--mute);margin-bottom:16px}
+.search input{border:0;background:none;margin:0;padding:0;outline:0;border-radius:0}
+.head{display:flex;gap:18px;align-items:center;margin-bottom:12px}
+.who .nm{font-size:1.15rem;font-weight:700}
+.who .un{color:var(--mute)}
+.stats{display:flex;gap:22px;margin-top:10px}
+.stats div{text-align:center}
+.stats b,.stats span{display:block}
+.stats span{color:var(--mute);font-size:.8rem}
+.bio{margin-bottom:12px;white-space:pre-wrap}
+.tabs{display:flex;border-top:1px solid var(--line);margin-top:14px}
+.tabs button{flex:1;background:none;border:0;border-top:2px solid transparent;margin-top:-1px;color:var(--mute);padding:10px;display:grid;place-items:center}
+.tabs button.on{color:var(--text);border-top-color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:2px}
+.cell{aspect-ratio:1;position:relative;overflow:hidden;background:#000}
+.cell img,.cell video{width:100%;height:100%;object-fit:cover}
+.pr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-weight:600}
+.pl{position:absolute;top:6px;right:6px;color:#fff}
+.gv{position:absolute;left:6px;bottom:6px;color:#fff;display:flex;align-items:center;gap:4px;font-size:.75rem;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.media{width:100%;max-height:70vh;object-fit:cover;display:block;background:#000;border-radius:14px}
+.blur{filter:blur(14px);transform:scale(1.2)}
+.lock{position:relative;overflow:hidden;background:#000;border-radius:14px}
+.lock .media{height:300px;border-radius:0}
+.lock .sm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 22px;font-size:1.1rem}
+.acts{display:flex;align-items:center;gap:6px;padding:8px 0 4px}
+.acts button{background:none;border:0;color:var(--text);display:flex;align-items:center;gap:6px;padding:6px 10px 6px 0;font:inherit;font-weight:600}
+.acts button.on{color:var(--red)}
+.acts button.on svg,.side button.on svg{fill:currentColor}
+.vw{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--mute);font-size:.85rem}
+.cap{padding:2px 0 0}
+.reels{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;background:#000}
+.reel{height:100%;scroll-snap-align:start;position:relative;background:#000;color:#fff}
+.reel::after{content:'';position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.65));pointer-events:none}
+.reel video,.rmedia{width:100%;height:100%;object-fit:cover;display:block}
+.reel .unl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 24px;font-size:1.1rem;z-index:2}
+.side{position:absolute;left:12px;bottom:28px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px}
+.side button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:.8rem;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.side button.on{color:var(--red)}
+.side .av{width:46px;height:46px;border:2px solid #fff}
+.meta{position:absolute;left:78px;right:16px;bottom:30px;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.meta .vw{display:flex;margin:6px 0 0;color:#fff}
+.snd{position:absolute;top:12px;right:12px;z-index:3;background:rgba(0,0,0,.45);border:0;color:#fff;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .cell{width:56px;height:56px;border-radius:10px;flex:none}
+.grow{flex:1;min-width:0}
+.small{font-size:.85rem}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font:inherit;margin-bottom:10px}
+.pri{width:100%;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:600;margin-bottom:8px}
+.pri.alt{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.sm{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:600}
+.sm.alt{background:var(--line);color:var(--text)}
 button:disabled{opacity:.5}
-.seg{display:flex;gap:8px;margin-bottom:10px}
-.seg button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font:inherit}
+.seg{display:flex;gap:8px;margin-bottom:12px}
+.seg button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-weight:600}
 .seg .on{border-color:var(--acc);color:var(--text)}
 .mute{color:var(--mute)}
 .center{text-align:center}
-h2{margin:6px 0 12px;font-size:18px}
-.msg{max-width:78%;padding:8px 12px;border-radius:14px;margin-bottom:6px;background:var(--card);word-break:break-word}
-.msg.me{margin-left:auto;background:var(--acc)}
-#toast{position:fixed;left:12px;right:12px;top:12px;padding:10px 14px;border-radius:10px;display:none;z-index:9}
-:root{--fs:15px}
-body{font-size:var(--fs)}
-body.light{--bg:#f3f4f8;--card:#fff;--line:#e2e4ec;--text:#14151a;--mute:#6b7085}
-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center}
-.msg.me{color:#fff}
-.grow{flex:1;min-width:0}
-.top{padding:4px 0 10px}
-.ib{background:none;border:0;color:var(--text);font-size:22px;padding:4px 8px}
-.row .pri{margin:0}
-.sm.alt{background:var(--card);border:1px solid var(--line);color:var(--text)}
-label.sm{display:inline-block}
-.ph{padding:4px 0 8px;gap:16px}
-.ph .av.big{margin:0}
-.un{font-size:18px;font-weight:700;margin-bottom:8px}
-.cnt{display:flex;gap:20px}
-.cnt div{text-align:center;font-size:12px;color:var(--mute)}
-.cnt b{display:block;font-size:17px;color:var(--text)}
-.vf{display:inline-block;width:15px;height:15px;line-height:15px;border-radius:50%;background:#2f9bff;color:#fff;font-size:10px;font-style:normal;font-weight:700;text-align:center;margin-left:4px;vertical-align:1px}
-.acts{display:flex;gap:4px;padding:2px 6px}
-.ab{background:none;border:0;color:var(--mute);font:inherit;padding:8px}
-.ab.lk{color:var(--red)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:10px}
-.cell{position:relative;aspect-ratio:1;background:var(--line);overflow:hidden}
-.cell img,.cell video{width:100%;height:100%;object-fit:cover;display:block}
-.cell .bl{filter:blur(8px);transform:scale(1.2)}
-.lc{position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 0 4px #000}
-.lock{position:relative;min-height:240px;background:#222;overflow:hidden}
-.lock img{filter:blur(16px);transform:scale(1.25)}
-.ov{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:18px}
-.av.sys{display:flex;align-items:center;justify-content:center;font-size:18px}
-.tl{text-align:left}
+h2{margin:8px 0 12px;font-size:1.2rem;font-weight:700}
+.msg{max-width:78%;padding:8px 12px;border-radius:16px;margin-bottom:6px;background:var(--card);word-break:break-word}
+.msg.me{margin-left:auto;background:var(--acc);color:#fff}
+#toast{position:fixed;left:14px;right:14px;top:14px;padding:11px 14px;border-radius:12px;display:none;z-index:9;color:#fff}
 </style>
 </head>
 <body>
 <div id="toast"></div>
 <div id="view"></div>
-<nav>
-<button data-t="home" onclick="go('home')"><b>⌂</b></button>
-<button data-t="add" class="add" onclick="go('add')"><b>+</b>Post</button>
-<button data-t="chats" onclick="go('chats')"><b>✉</b>Chats</button>
-<button data-t="profile" onclick="go('profile')"><b>☺</b>Profile</button>
-</nav>
+<nav></nav>
 <script>
 const tg=Telegram.WebApp;
 tg.ready();
 tg.expand();
 const SB_URL='https://gocqxgtmzrsbicydxpyy.supabase.co';
 const sb=supabase.createClient(SB_URL,'sb_publishable_IxlI99CnUY4_inBEPGAfvQ_eK-5TSDE');
+const BOT='onllytvbot';
 const q=new URLSearchParams(tg.initData);
 const HASH=q.get('hash');
 q.delete('hash');
@@ -95,115 +116,185 @@ const toast=(m,ok)=>{const t=$('#toast');t.textContent=m;t.style.background=ok?'
 const rpc=async(n,a={})=>{const{data,error}=await sb.rpc(n,{p_dcs:DCS,p_hash:HASH,...a});if(error)throw error;return data};
 const run=fn=>async(...a)=>{try{return await fn(...a)}catch(e){toast(e.message||'Error')}};
 const upload=async f=>{const p=crypto.randomUUID()+'.'+(f.name.split('.').pop()||'bin');const{error}=await sb.storage.from('media').upload(p,f,{contentType:f.type});if(error)throw error;return sb.storage.from('media').getPublicUrl(p).data.publicUrl};
-let me,timer;
-const mark=t=>{clearInterval(timer);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
-let H=[],tm;
-const pref=(()=>{try{return JSON.parse(localStorage.getItem('pref')||'{}')}catch(e){return{}}})();
-const applyPref=()=>{document.body.classList.toggle('light',pref.t==='light');document.body.style.setProperty('--fs',(pref.s||15)+'px')};
-const setPref=(k,v)=>{pref[k]=v;try{localStorage.setItem('pref',JSON.stringify(pref))}catch(e){}applyPref()};
-applyPref();
-const P={},APP=location.href.split(/[?#]/)[0];
-const go=t=>{mark(t);H=[views[t]];run(views[t])()};
-const show=f=>{clearInterval(timer);H.push(f);run(f)()};
-const back=()=>{clearInterval(timer);H.pop();const f=H[H.length-1];f?run(f)():go('home')};
-const refresh=()=>{const f=H[H.length-1];if(f)run(f)()};
-const when=d=>new Date(d).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
-const vf=u=>u.verified?'<i class="vf">✓</i>':'';
-const av=u=>`<img class="av" src="${esc(u.avatar)}" onerror="this.style.visibility='hidden'">`;
-const bar=(t,r='')=>`<div class="row top"><button class="ib" onclick="back()">←</button><b class="grow">${t}</b>${r}</div>`;
-const sh=t=>tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(APP)+'&text='+encodeURIComponent(t));
-const shp=id=>{const p=P[id];sh((p.caption?p.caption+' — ':'')+'@'+(p.username||p.name))};
-const shu=()=>sh('@'+(me.username||me.name)+' on Social');
-const fbtn=u=>`<button class="sm fb${u.following?' alt':''}" data-u="${u.id}" onclick="event.stopPropagation();tf(${u.id},!this.classList.contains('alt'))">${u.following?'Unfollow':'Follow'}</button>`;
-const tf=run(async(id,on)=>{await rpc('follow',{p_id:id,p_state:on});document.querySelectorAll(`.fb[data-u="${id}"]`).forEach(b=>{b.classList.toggle('alt',on);b.textContent=on?'Unfollow':'Follow'})});
-const urow=(u,x='')=>`<div class="card row" onclick="openProfile(${u.id})">${av(u)}<div class="grow"><div><b>@${esc(u.username||u.name)}</b>${vf(u)}</div><div class="mute">${esc(u.name)}${x}</div></div>${u.id===me.id?'':fbtn(u)}</div>`;
-const openProfile=id=>show(()=>viewProfile(id));
-const openPost=id=>show(()=>postv(id));
-const openChat=id=>show(()=>chat(id));
-const media=p=>p.locked?`<div class="lock">${p.preview?`<img class="media" src="${esc(p.preview)}">`:''}<div class="ov"><span>🔒 ${p.price} ★</span><button class="sm" onclick="unlock(${p.id})">Unlock</button></div></div>`:p.kind==='video'?`<video class="media" src="${esc(p.url)}" controls playsinline preload="metadata"></video>`:`<img class="media" src="${esc(p.url)}" loading="lazy">`;
-const acts=p=>`<div class="acts"><button class="ab${p.liked?' lk':''}" onclick="lk(this,${p.id})"><span class="ic">${p.liked?'♥':'♡'}</span> <span class="n">${p.likes}</span></button><button class="ab" onclick="openPost(${p.id})">💬 ${p.comments}</button><button class="ab" onclick="shp(${p.id})">➤ Share</button></div>`;
-const lk=run(async(b,id)=>{const on=!b.classList.contains('lk'),n=b.querySelector('.n');await rpc('like_post',{p_post:id,p_state:on});b.classList.toggle('lk',on);b.querySelector('.ic').textContent=on?'♥':'♡';n.textContent=+n.textContent+(on?1:-1)});
-const card=p=>{P[p.id]=p;return `<div class="card"><div class="row" onclick="openProfile(${p.uid})">${av(p)}<div class="grow"><b>@${esc(p.username||p.name)}</b>${vf(p)}</div>${p.price?`<span class="tag">${p.price} ★</span>`:''}${p.uid===me.id?'':fbtn({id:p.uid,following:p.following})}</div>${media(p)}${p.locked?'':acts(p)}${p.caption?`<div class="cap">${esc(p.caption)}</div>`:''}</div>`};
-const cell=p=>`<div class="cell" onclick="openPost(${p.id})">${p.locked?(p.preview?`<img class="bl" src="${esc(p.preview)}">`:'')+'<span class="lc">🔒</span>':p.kind==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video><span class="lc">▶</span>`:`<img src="${esc(p.url)}" loading="lazy">`}</div>`;
-const preview=f=>new Promise(r=>{if(!f.type.startsWith('image'))return r('');const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=32;c.height=Math.max(1,Math.round(i.height*32/i.width));c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(async b=>{try{r(await upload(new File([b],'p.jpg',{type:'image/jpeg'})))}catch(e){r('')}},'image/jpeg',.6)};i.onerror=()=>r('');i.src=URL.createObjectURL(f)});
-const buyV=run(async()=>{tg.openInvoice(await rpc('verify_invoice'),s=>{if(s==='paid')setTimeout(run(async()=>{me=await rpc('login');go('profile')}),1500)})});
+const ls=localStorage;
+const theme=()=>ls.theme||tg.colorScheme||'dark';
+const applyPrefs=()=>{
+ const t=theme(),c=t==='light'?'#ffffff':'#000000';
+ document.documentElement.dataset.theme=t;
+ document.documentElement.style.fontSize=(ls.fs||15)+'px';
+ try{tg.setHeaderColor(c);tg.setBackgroundColor(c)}catch(e){}
+};
+applyPrefs();
+const ICONS={
+ home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ reels:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5v7l6-3.5z"/>',
+ plus:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',
+ send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+ user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+ comment:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+ share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
+ eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+ grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+ trash:'<path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+ play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',
+ vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2M15.5 8.5a5 5 0 0 1 0 7"/>',
+ mute:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m23 9-6 6M17 9l6 6"/>'
+};
+const ic=(n,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const TICK='<svg class="vt" viewBox="0 0 24 24" width="15" height="15" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const preview=f=>new Promise(r=>{
+ const v=f.type.startsWith('video'),e=document.createElement(v?'video':'img'),u=URL.createObjectURL(f);
+ e[v?'onloadeddata':'onload']=()=>{
+  const c=document.createElement('canvas'),w=e.videoWidth||e.naturalWidth,h=e.videoHeight||e.naturalHeight;
+  c.width=32;
+  c.height=Math.max(1,Math.round(32*h/w));
+  c.getContext('2d').drawImage(e,0,0,c.width,c.height);
+  URL.revokeObjectURL(u);
+  r(c.toDataURL('image/jpeg',.5));
+ };
+ e.onerror=()=>r('');
+ setTimeout(()=>r(''),4000);
+ e.muted=true;
+ e.src=u;
+});
+let me,timer,cur,hist=[],posts=[],reelMuted=true,vq=[],vt;
+const viewed=new Set();
+const seen=id=>{
+ if(viewed.has(id))return;
+ viewed.add(id);
+ vq.push(+id);
+ clearTimeout(vt);
+ vt=setTimeout(()=>{rpc('view_posts',{p_posts:vq.splice(0)}).catch(()=>{})},1500);
+};
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+ const r=e.target,v=r.classList.contains('reel')?r.querySelector('video'):null,on=e.intersectionRatio>=.6;
+ if(on)seen(r.dataset.id);
+ if(v){if(on){if(!v.src)v.src=v.dataset.src;v.muted=reelMuted;v.play().catch(()=>{})}else v.pause()}
+}),{threshold:[0,.6]});
+const watch=sel=>document.querySelectorAll(sel).forEach(el=>io.observe(el));
+const mark=t=>document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+const reset=()=>{clearInterval(timer);io.disconnect();$('#view').className=''};
+const show=(fn,root)=>{reset();if(root)hist=[];else if(cur)hist.push(cur);cur=fn;tg.BackButton[hist.length?'show':'hide']();run(fn)()};
+const back=()=>{reset();cur=hist.pop();tg.BackButton[hist.length?'show':'hide']();run(cur)()};
+tg.BackButton.onClick(back);
+const go=t=>{mark(t);show(views[t],true)};
+$('nav').innerHTML=[['home','home','Home'],['reels','reels','Reels'],['add','plus','New post'],['chats','send','Chats'],['profile','user','Profile']].map(([t,i,l])=>`<button data-t="${t}" aria-label="${l}" onclick="go('${t}')">${ic(i,26)}</button>`).join('');
+const U=id=>show(()=>userPage(id));
+const C=id=>show(()=>commentsPage(id));
+const P=(id,k)=>show(()=>peoplePage(id,k));
+const H=id=>show(()=>chatPage(id));
+const tick=v=>v?TICK:'';
+const img=(u,c='av')=>`<img class="${c}" src="${esc(u)}" onerror="this.style.visibility='hidden'">`;
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;return s<60?'now':s<3600?(s/60|0)+'m':s<86400?(s/3600|0)+'h':(s/86400|0)+'d'};
+const fbtn=p=>p.id===me.id?'':`<button class="sm${p.following?' alt':''}" data-f="${p.id}" onclick="follow(event,${p.id})">${p.following?'Following':'Follow'}</button>`;
+const person=p=>`<div class="row" onclick="U(${p.id})">${img(p.avatar)}<b>@${esc(p.username)}${tick(p.verified)}</b>${fbtn(p)}</div>`;
+const share=(path,text)=>tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(`https://t.me/${BOT}?startapp=${path}`)+'&text='+encodeURIComponent(text));
+const media=p=>p.locked?`<div class="lock"><img class="media blur" src="${esc(p.preview)}"><button class="sm" onclick="unlock(${p.id})">${p.price} ★</button></div>`:p.kind==='video'?`<video class="media" src="${esc(p.url)}" controls playsinline preload="metadata"></video>`:`<img class="media" src="${esc(p.url)}" loading="lazy">`;
+const card=p=>`<div class="card" data-id="${p.id}"><div class="row" onclick="U(${p.uid})">${img(p.avatar)}<b>@${esc(p.username)}${tick(p.verified)}</b>${fbtn({id:p.uid,following:p.following})}</div>${media(p)}<div class="acts"><button class="${p.liked?'on':''}" onclick="like(this,${p.id})">${ic('heart')}<span>${p.likes}</span></button><button onclick="C(${p.id})">${ic('comment')}<span>${p.comments}</span></button><button onclick="share('p${p.id}','Check out this post')">${ic('share')}</button><span class="vw">${ic('eye',18)} ${p.views}</span></div>${p.caption?`<div class="cap">${esc(p.caption)}</div>`:''}</div>`;
+const reel=p=>`<section class="reel" data-id="${p.id}">${p.locked?`<img class="rmedia blur" src="${esc(p.preview)}"><button class="sm unl" onclick="unlock(${p.id})">${p.price} ★</button>`:`<video data-src="${esc(p.url)}" loop playsinline muted preload="none" onclick="this.paused?this.play():this.pause()"></video>`}<div class="side"><div onclick="U(${p.uid})">${img(p.avatar)}</div><button class="${p.liked?'on':''}" onclick="like(this,${p.id})">${ic('heart',30)}<span>${p.likes}</span></button><button onclick="C(${p.id})">${ic('comment',30)}<span>${p.comments}</span></button><button onclick="share('p${p.id}','Check out this reel')">${ic('share',30)}</button></div><div class="meta"><b onclick="U(${p.uid})">@${esc(p.username)}${tick(p.verified)}</b>${p.caption?`<div>${esc(p.caption)}</div>`:''}<span class="vw">${ic('eye',16)} ${p.views}</span></div></section>`;
+const cellHtml=(p,i)=>`<div class="cell" onclick="show(()=>postPage(${i}))">${p.locked?`<img class="blur" src="${esc(p.preview)}"><span class="pr">${p.price} ★</span>`:p.kind==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video>`:`<img src="${esc(p.url)}" loading="lazy">`}${p.kind==='video'?`<span class="pl">${ic('play',16)}</span>`:''}<span class="gv">${ic('eye',14)}${p.views}</span></div>`;
+const fill=l=>{posts=l;$('#tabc').innerHTML=l.length?`<div class="grid">${l.map(cellHtml).join('')}</div>`:'<p class="center mute" style="padding:24px">Nothing here yet</p>'};
+const follow=run(async(e,id)=>{
+ e.stopPropagation();
+ const on=await rpc('follow_toggle',{p_uid:id});
+ document.querySelectorAll(`[data-f="${id}"]`).forEach(b=>{b.textContent=on?'Following':'Follow';b.classList.toggle('alt',on)});
+});
+const like=run(async(b,id)=>{
+ const r=await rpc('toggle_like',{p_post:id});
+ b.classList.toggle('on',r.liked);
+ b.lastElementChild.textContent=r.likes;
+});
+const unlock=run(async id=>{
+ tg.openInvoice(await rpc('create_invoice',{p_post:id}),s=>{if(s==='paid')setTimeout(()=>go('home'),1500)});
+});
+const verify=run(async()=>{
+ tg.openInvoice(await rpc('create_verify_invoice'),s=>{if(s==='paid')setTimeout(run(async()=>{me=await rpc('login');await run(cur)()}),1500)});
+});
+const setDm=run(async v=>{await rpc('set_dm',{p_dm:v});me.dm=v;accountPage()});
+const setTheme=v=>{ls.theme=v;applyPrefs();accountPage()};
+const setSize=v=>{ls.fs=v;applyPrefs();accountPage()};
+const tab=run(async(b,k)=>{
+ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ fill(await rpc('feed',k?{p_liked:true}:{p_uid:me.id}));
+});
+const toggleSound=b=>{reelMuted=!reelMuted;document.querySelectorAll('.reel video').forEach(v=>v.muted=reelMuted);b.innerHTML=ic(reelMuted?'mute':'vol',22)};
+const delComment=id=>tg.showConfirm('Delete this comment?',run(async ok=>{if(!ok)return;await rpc('delete_comment',{p_id:id});myCommentsPage()}));
+const delPost=id=>tg.showConfirm('Delete this post?',run(async ok=>{if(!ok)return;await rpc('delete_post',{p_post:id});myPostsPage()}));
 async function home(){
  const l=await rpc('feed');
- $('#view').innerHTML='<div class="row top"><b class="grow" style="font-size:20px">Social</b><button class="ib" onclick="show(search)">🔍</button></div>'+(l.length?l.map(card).join(''):'<p class="center mute">No posts yet</p>');
+ $('#view').innerHTML=`<div class="search" onclick="show(searchPage)">${ic('search',20)}<span>Search</span></div>`+(l.length?l.map(card).join(''):'<p class="center mute">No posts yet</p>');
+ watch('.card');
 }
-function search(){
- $('#view').innerHTML=bar('Search')+'<input id="sq" placeholder="Search accounts by name"><div id="sr"></div>';
- $('#sq').focus();
- $('#sq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run(async()=>{const v=$('#sq').value.trim();if(!v){$('#sr').innerHTML='';return}const l=await rpc('search_users',{p_q:v});$('#sr').innerHTML=l.length?l.map(u=>urow(u)).join(''):'<p class="center mute">No accounts found</p>'}),300)};
+async function reelsPage(){
+ const l=await rpc('feed',{p_kind:'video'});
+ $('#view').className='flush';
+ $('#view').innerHTML=l.length?`<div class="reels">${l.map(reel).join('')}</div><button class="snd" aria-label="Sound" onclick="toggleSound(this)">${ic(reelMuted?'mute':'vol',22)}</button>`:'<p class="center mute" style="padding:24px">No reels yet</p>';
+ watch('.reel');
 }
-async function viewProfile(id){
- const u=await rpc('profile',{p_id:id}),own=id===me.id;
- if(!u){$('#view').innerHTML=bar('Profile')+'<p class="center mute">Account not found</p>';return}
- u.posts.forEach(p=>P[p.id]=p);
- $('#view').innerHTML=(own?'<div class="row top"><b class="grow" style="font-size:20px">Profile</b><button class="ib" onclick="show(settings)">⚙</button></div>':bar(''))
- +`<div class="row ph"><img class="av big" src="${esc(u.avatar)}" onerror="this.style.visibility='hidden'"><div class="grow"><div class="un">@${esc(u.username||'-')}${vf(u)}</div><div class="cnt"><div><b>${u.posts_n}</b>Posts</div><div onclick="show(()=>flist(${id},'followers'))"><b>${u.followers}</b>Followers</div><div onclick="show(()=>flist(${id},'following'))"><b>${u.following_n}</b>Following</div></div></div></div>`
- +`<div class="cap"><b>${esc(u.name)}</b><div>${esc(u.bio)}</div></div><div class="row">${own?'<button class="pri alt" onclick="show(editp)">Edit profile</button><button class="pri alt" onclick="shu()">Share profile</button>':`<button class="pri${u.following?' alt':''}" onclick="tf(${id},${!u.following}).then(refresh)">${u.following?'Unfollow':'Follow'}</button><button class="pri alt" onclick="openChat(${id})">Message</button>`}</div>`
- +(own&&!u.verified?`<div class="row"><button class="pri" onclick="buyV()">✓ Get verified · ${me.verify_price} ★</button></div>`:'')
- +(u.posts.length?`<div class="grid">${u.posts.map(cell).join('')}</div>`:'<p class="center mute" style="margin-top:20px">No posts yet</p>');
+function searchPage(){
+ $('#view').innerHTML=`<div class="search">${ic('search',20)}<input id="sq" placeholder="Search accounts" autofocus></div><div id="res"></div>`;
+ let t;
+ $('#sq').oninput=()=>{
+  clearTimeout(t);
+  t=setTimeout(run(async()=>{
+   const v=$('#sq').value.trim();
+   $('#res').innerHTML=v?(await rpc('people',{p_kind:'search',p_q:v})).map(person).join('')||'<p class="center mute">Nothing found</p>':'';
+  }),300);
+ };
 }
-async function flist(id,k){
- const l=await rpc('follow_list',{p_id:id,p_kind:k});
- $('#view').innerHTML=bar(k==='followers'?'Followers':'Following')+(l.length?l.map(u=>urow(u)).join(''):'<p class="center mute">Nobody yet</p>');
+async function userPage(id){
+ const [u,l]=await Promise.all([rpc('profile',{p_uid:id}),rpc('feed',{p_uid:id})]);
+ if(!u){$('#view').innerHTML='<p class="center mute">Account not available</p>';return}
+ const mine=u.id===me.id;
+ $('#view').innerHTML=`${mine?`<div class="top"><b>Profile</b><button class="ico" aria-label="Settings" onclick="show(settingsPage)">${ic('gear')}</button></div>`:''}<div class="head">${img(u.avatar,'av big')}<div class="who"><div class="nm">${esc(u.name)}</div><div class="un">@${esc(u.username)}${tick(u.verified)}</div><div class="stats"><div><b>${u.posts}</b><span>Posts</span></div><div onclick="P(${u.id},'followers')"><b>${u.followers}</b><span>Followers</span></div><div onclick="P(${u.id},'following')"><b>${u.following}</b><span>Following</span></div></div></div></div>${u.bio?`<p class="bio">${esc(u.bio)}</p>`:''}${mine?`<div class="seg"><button onclick="show(editPage)">Edit profile</button><button onclick="share('u${u.id}','@${esc(u.username)}')">Share profile</button></div>${u.verified?'':`<button class="pri" onclick="verify()">Get verified · ${u.verify_price} ★</button>`}<div class="tabs"><button class="on" aria-label="Posts" onclick="tab(this,0)">${ic('grid')}</button><button aria-label="Liked" onclick="tab(this,1)">${ic('heart')}</button></div>`:`<div class="seg"><button data-f="${u.id}" onclick="follow(event,${u.id}).then(()=>run(cur)())">${u.is_following?'Following':'Follow'}</button><button onclick="H(${u.id})">Message</button></div>`}<div id="tabc"></div>`;
+ fill(l);
 }
-async function postv(id){
- const p=await rpc('post_get',{p_post:id});
- if(!p){$('#view').innerHTML=bar('Post')+'<p class="center mute">Post not found</p>';return}
- $('#view').innerHTML=bar('Post')+card(p)+'<div>'+(p.items||[]).map(c=>`<div class="row">${av(c)}<div class="grow"><b>@${esc(c.username||c.name)}</b>${vf(c)}<div>${esc(c.body)}</div></div></div>`).join('')+'</div>'+(p.locked?'':'<div class="row"><input id="ct" placeholder="Write a comment" style="margin:0"><button class="sm" id="cs">Send</button></div>');
- if(!p.locked)$('#cs').onclick=run(async()=>{const v=$('#ct').value.trim();if(!v)return;await rpc('comment_add',{p_post:id,p_body:v});refresh()});
+async function postPage(i,id){
+ if(id)posts=await rpc('feed',{p_post:id});
+ $('#view').innerHTML=posts[i]?card(posts[i]):'<p class="center mute">Post not available</p>';
+ watch('.card');
 }
-async function chats(){
- const l=await rpc('chats');
- const s=[['followers','👥','New followers','Who followed you and when'],['likes','♥','Likes','Likes on your posts']];
- $('#view').innerHTML='<h2>Chats</h2>'+s.map(([k,i,t,d])=>`<div class="card row" onclick="show(()=>notices('${k}'))"><span class="av sys">${i}</span><div><b>${t}</b><div class="mute">${d}</div></div></div>`).join('')+(l.length?l.map(c=>`<div class="card row" onclick="openChat(${c.id})">${av(c)}<div class="grow"><b>${esc(c.name)}</b><div class="mute">${esc(c.last)}</div></div></div>`).join(''):'<p class="center mute">No conversations yet</p>');
+async function peoplePage(id,kind){
+ const l=await rpc('people',{p_kind:kind,p_uid:id});
+ $('#view').innerHTML=`<h2>${kind==='followers'?'Followers':'Following'}</h2>`+(l.map(person).join('')||'<p class="center mute">Nobody yet</p>');
 }
-async function notices(k){
- const l=await rpc('notices',{p_kind:k}),f=k==='followers';
- $('#view').innerHTML=bar(f?'New followers':'Likes')+(l.length?l.map(n=>f?urow(n,' · '+when(n.at)):`<div class="card row" onclick="openPost(${n.post})">${av(n)}<div class="grow"><b>@${esc(n.username||n.name)}</b>${vf(n)} liked your post<div class="mute">${when(n.at)}</div></div></div>`).join(''):'<p class="center mute">Nothing yet</p>');
+function editPage(){
+ let avatar=null;
+ $('#view').innerHTML=`<div class="center">${img(me.avatar,'av big')}</div><input id="pf" type="file" accept="image/*" hidden><div class="seg"><button onclick="$('#pf').click()">New photo</button><button id="rm">Remove photo</button></div><input id="nm" value="${esc(me.name)}" placeholder="Name"><input id="un" value="${esc(me.username)}" placeholder="Username"><textarea id="pb" rows="3" placeholder="Bio">${esc(me.bio)}</textarea><button class="pri" id="ps">Save</button>`;
+ const av=$('.av.big');
+ $('#pf').onchange=()=>{const f=$('#pf').files[0];if(f){avatar=f;av.src=URL.createObjectURL(f);av.style.visibility='visible'}};
+ $('#rm').onclick=()=>{avatar='';av.style.visibility='hidden'};
+ $('#ps').onclick=run(async()=>{
+  const url=avatar instanceof File?await upload(avatar):avatar;
+  await rpc('update_profile',{p_name:$('#nm').value,p_username:$('#un').value,p_avatar:url,p_bio:$('#pb').value});
+  me=await rpc('login');
+  back();
+ });
 }
-function editp(){
- let rm=false;
- $('#view').innerHTML=bar('Edit profile')+`<div class="center"><img id="ea" class="av big" src="${esc(me.avatar)}" onerror="this.style.visibility='hidden'"><div class="row" style="justify-content:center"><label class="sm" for="pf">Change photo</label><button class="sm alt" id="rp">Remove photo</button></div><input id="pf" type="file" accept="image/*" hidden></div><label class="mute">Name</label><input id="pn" value="${esc(me.name)}"><label class="mute">Username</label><input id="pu" value="${esc(me.username)}" placeholder="username"><label class="mute">Bio</label><textarea id="pb" rows="3" maxlength="200" placeholder="Bio">${esc(me.bio)}</textarea><button class="pri" id="ps">Save</button>`;
- $('#pf').onchange=e=>{const f=e.target.files[0];if(f){rm=false;$('#ea').src=URL.createObjectURL(f);$('#ea').style.visibility='visible'}};
- $('#rp').onclick=()=>{rm=true;$('#pf').value='';$('#ea').style.visibility='hidden'};
- $('#ps').onclick=run(async()=>{const f=$('#pf').files[0];await rpc('update_profile',{p_name:$('#pn').value,p_username:$('#pu').value,p_bio:$('#pb').value,p_avatar:f?await upload(f):'',p_remove:rm&&!f});me=await rpc('login');go('profile')});
+function settingsPage(){
+ $('#view').innerHTML='<h2>Settings</h2><button class="pri alt" onclick="show(importantPage)">Important settings</button><button class="pri alt" onclick="show(accountPage)">Account settings</button><button class="pri alt" onclick="show(myCommentsPage)">My comments</button><button class="pri alt" onclick="show(myPostsPage)">My posts</button>';
 }
-function settings(){
- $('#view').innerHTML=bar('Settings')+[['🔐 Security','secure'],['👤 Account','account'],['🎨 Appearance','look']].map(([t,f])=>`<button class="pri alt tl" onclick="show(${f})">${t}</button>`).join('');
+function importantPage(){
+ $('#view').innerHTML=`<h2>Account security</h2><p class="mute" style="margin-bottom:10px">${me.email?'Email: '+esc(me.email):'Add an email and password to protect your account and open it from another Telegram.'}</p>${me.email?'<input id="cp" type="password" placeholder="Current password">':''}<input id="em" type="email" placeholder="Email" value="${esc(me.email)}"><input id="pw" type="password" placeholder="${me.email?'New password (leave empty to keep)':'Password (8+ characters)'}"><button class="pri" id="sc">Save</button><h2 style="margin-top:20px">Sign in to an existing account</h2><input id="em2" type="email" placeholder="Email"><input id="pw2" type="password" placeholder="Password"><button class="pri alt" id="rs">Sign in</button><h2 style="margin-top:20px">Wallet</h2><p class="mute" style="margin-bottom:10px">Balance: ${me.stars} ★</p><input id="wd" type="number" min="1" placeholder="Stars"><button class="pri" id="wb">Request withdrawal</button>`;
+ $('#sc').onclick=run(async()=>{await rpc('set_credentials',{p_current:$('#cp')?.value||'',p_email:$('#em').value,p_password:$('#pw').value});me=await rpc('login');toast('Saved',1);importantPage()});
+ $('#rs').onclick=run(async()=>{await rpc('restore_account',{p_email:$('#em2').value,p_password:$('#pw2').value});me=await rpc('login');go('profile')});
+ $('#wb').onclick=run(async()=>{await rpc('withdraw',{p_stars:+$('#wd').value});me=await rpc('login');toast('Request sent',1);importantPage()});
 }
-function secure(){
- const has=!!me.email;
- $('#view').innerHTML=bar('Security')+`<p class="mute" style="margin-bottom:10px">${has?'Email: '+esc(me.email):'Add an email and password to protect this account and open it from another Telegram.'}</p><input id="em" type="email" placeholder="Email" value="${esc(me.email)}"><input id="pw" type="password" placeholder="${has?'New password (leave empty to keep)':'Password (8+ characters)'}">${has?'<input id="cp" type="password" placeholder="Current password">':''}<button class="pri" id="lk">${has?'Save changes':'Protect account'}</button><button class="pri alt" id="rs">Sign in to an existing account</button>`;
- $('#lk').onclick=run(async()=>{await rpc('link_account',{p_email:$('#em').value,p_password:$('#pw').value,p_current:has?$('#cp').value:null});me=await rpc('login');toast('Saved',1);secure()});
- $('#rs').onclick=run(async()=>{await rpc('restore_account',{p_email:$('#em').value,p_password:$('#pw').value});me=await rpc('login');go('profile')});
+function accountPage(){
+ const seg=(items,sel,fn)=>`<div class="seg">${items.map(([v,t])=>`<button class="${v==sel?'on':''}" onclick="${fn}('${v}')">${t}</button>`).join('')}</div>`;
+ $('#view').innerHTML=`<h2>Who can message me</h2>${seg([['all','Everyone'],['following','People I follow'],['none','Nobody']],me.dm,'setDm')}<h2>Appearance</h2>${seg([['dark','Dark'],['light','Light']],theme(),'setTheme')}<h2>Text size</h2>${seg([['13','Small'],['15','Medium'],['17','Large']],ls.fs||'15','setSize')}`;
 }
-function account(){
- const w=me.msg_priv||'all';
- $('#view').innerHTML=bar('Account')+`<h2>Who can message me</h2><div class="seg" id="mp">${[['all','Everyone'],['followers','My followers'],['none','Nobody']].map(([k,t])=>`<button data-k="${k}" class="${w===k?'on':''}">${t}</button>`).join('')}</div><h2 style="margin-top:20px">Withdraw</h2><p class="mute" style="margin-bottom:10px">Balance: ${me.stars} ★</p><input id="wd" type="number" min="1" placeholder="Stars"><button class="pri" id="wb">Request withdrawal</button>`;
- $('#mp').onclick=run(async e=>{const k=e.target.dataset.k;if(!k)return;await rpc('set_privacy',{p_who:k});me=await rpc('login');account()});
- $('#wb').onclick=run(async()=>{await rpc('withdraw',{p_stars:+$('#wd').value});me=await rpc('login');toast('Request sent',1);account()});
+async function myCommentsPage(){
+ const l=await rpc('my_comments');
+ $('#view').innerHTML='<h2>My comments</h2>'+(l.map(c=>`<div class="item"><div class="grow" onclick="show(()=>postPage(0,${c.post}))"><div>${esc(c.body)}</div><div class="mute small">on @${esc(c.owner)}${c.caption?' · '+esc(c.caption):''} · ${ago(c.created)}</div></div><button class="ico" aria-label="Delete" onclick="delComment(${c.id})">${ic('trash',20)}</button></div>`).join('')||'<p class="center mute">No comments yet</p>');
 }
-function look(){
- const s=pref.s||15,l=pref.t==='light';
- $('#view').innerHTML=bar('Appearance')+`<h2>Theme</h2><div class="seg" id="g1"><button data-t="dark" class="${l?'':'on'}">Dark</button><button data-t="light" class="${l?'on':''}">Light</button></div><h2>Text size</h2><div class="seg" id="g2"><button data-s="-2">A−</button><button class="on">${s}px</button><button data-s="2">A+</button></div>`;
- $('#g1').onclick=e=>{if(e.target.dataset.t){setPref('t',e.target.dataset.t);look()}};
- $('#g2').onclick=e=>{if(e.target.dataset.s){setPref('s',Math.min(21,Math.max(11,s+ +e.target.dataset.s)));look()}};
+async function myPostsPage(){
+ const l=await rpc('feed',{p_uid:me.id});
+ $('#view').innerHTML='<h2>My posts</h2>'+(l.map(p=>`<div class="item"><div class="cell">${p.kind==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video>`:`<img src="${esc(p.url)}">`}</div><div class="grow"><div>${esc(p.caption)||'No caption'}</div><div class="mute small">${p.views} views · ${p.likes} likes · ${p.comments} comments${p.price?' · '+p.price+' ★':''}</div></div><button class="ico" aria-label="Delete" onclick="delPost(${p.id})">${ic('trash',20)}</button></div>`).join('')||'<p class="center mute">No posts yet</p>');
 }
-const profile=()=>viewProfile(me.id);
-const unlock=run(async id=>{
- tg.openInvoice(await rpc('create_invoice',{p_post:id}),s=>{if(s==='paid')setTimeout(refresh,1500)});
-});
-const chat=run(async id=>{
- $('#view').innerHTML='<div class="row"><button class="sm" onclick="back()">←</button><b id="peer"></b></div><div id="log"></div><div class="row"><input id="txt" placeholder="Message" style="margin:0"><button class="sm" id="snd">Send</button></div>';
- const draw=async()=>{const t=await rpc('thread',{p_peer:id});$('#peer').textContent=t.peer.name;$('#log').innerHTML=t.items.map(m=>`<div class="msg${m.mine?' me':''}">${esc(m.body)}</div>`).join('');$('#view').scrollTop=1e9};
- await draw();
- timer=setInterval(run(draw),4000);
- $('#snd').onclick=run(async()=>{const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';await rpc('send',{p_peer:id,p_body:v});await draw()});
-});
 function add(){
  let paid=false;
  $('#view').innerHTML='<h2>New post</h2><input id="file" type="file" accept="image/*,video/*"><textarea id="cap" rows="3" placeholder="Caption"></textarea><div class="seg"><button id="free" class="on">Free</button><button id="paid">Paid</button></div><input id="price" type="number" min="1" placeholder="Price in Stars" style="display:none"><button class="pri" id="pub">Publish</button>';
@@ -214,18 +305,53 @@ function add(){
  btn.onclick=run(async()=>{
   const f=$('#file').files[0];
   if(!f)throw new Error('Choose a photo or video');
+  const price=paid?Math.max(1,+$('#price').value||0):0;
   btn.disabled=true;
   try{
-   const url=await upload(f),pv=paid?await preview(f):'';
-   await rpc('create_post',{p_kind:f.type.startsWith('video')?'video':'photo',p_url:url,p_preview:pv,p_caption:$('#cap').value,p_price:paid?Math.max(1,+$('#price').value||0):0});
+   const [url,thumb]=await Promise.all([upload(f),price?preview(f):'']);
+   await rpc('create_post',{p_kind:f.type.startsWith('video')?'video':'photo',p_url:url,p_caption:$('#cap').value,p_price:price,p_preview:thumb});
    go('home');
   }finally{btn.disabled=false}
  });
 }
-const views={home,add,chats,profile};
+async function chats(){
+ const l=await rpc('chats');
+ $('#view').innerHTML=`<h2>Chats</h2><div class="row" onclick="show(()=>activityPage('follows'))"><span class="bubble">${ic('user',22)}</span><div><b>New followers</b><div class="mute">Who followed you and when</div></div></div><div class="row" onclick="show(()=>activityPage('likes'))"><span class="bubble red">${ic('heart',22)}</span><div><b>Likes</b><div class="mute">Likes on your posts</div></div></div>`+(l.length?l.map(c=>`<div class="row" onclick="H(${c.id})">${img(c.avatar,'av big')}<div><b>@${esc(c.username)}${tick(c.verified)}</b><div class="mute">${esc(c.last)}</div></div></div>`).join(''):'<p class="center mute" style="padding:24px">No conversations yet</p>');
+}
+async function activityPage(kind){
+ const l=await rpc('activity',{p_kind:kind});
+ $('#view').innerHTML=`<h2>${kind==='follows'?'New followers':'Likes'}</h2>`+(l.map(a=>`<div class="row" onclick="U(${a.id})">${img(a.avatar)}<div><b>@${esc(a.username)}${tick(a.verified)}</b> <span class="mute">${kind==='follows'?'started following you':'liked your post'}</span></div><div class="end">${a.thumb?`<img class="thumb" src="${esc(a.thumb)}">`:''}<span class="mute">${ago(a.created)}</span></div></div>`).join('')||'<p class="center mute">Nothing yet</p>');
+}
+async function commentsPage(id){
+ $('#view').innerHTML='<h2>Comments</h2><div id="log"></div><div class="row"><input id="txt" placeholder="Add a comment" style="margin:0"><button class="sm" id="snd">Send</button></div>';
+ const draw=async()=>{
+  const l=await rpc('get_comments',{p_post:id});
+  $('#log').innerHTML=l.map(c=>`<div class="row" onclick="U(${c.id})">${img(c.avatar)}<div><b>@${esc(c.username)}${tick(c.verified)}</b> <span class="mute">${ago(c.created)}</span><div>${esc(c.body)}</div></div></div>`).join('')||'<p class="center mute">No comments yet</p>';
+ };
+ await draw();
+ $('#snd').onclick=run(async()=>{const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';await rpc('add_comment',{p_post:id,p_body:v});await draw()});
+}
+async function chatPage(id){
+ $('#view').innerHTML='<div class="row"><b id="peer"></b></div><div id="log"></div><div class="row"><input id="txt" placeholder="Message" style="margin:0"><button class="sm" id="snd">Send</button></div>';
+ const draw=async()=>{
+  const t=await rpc('thread',{p_peer:id});
+  $('#peer').textContent='@'+t.peer.username;
+  $('#log').innerHTML=t.items.map(m=>`<div class="msg${m.mine?' me':''}">${esc(m.body)}</div>`).join('');
+  $('#view').scrollTop=1e9;
+ };
+ await draw();
+ timer=setInterval(run(draw),4000);
+ $('#snd').onclick=run(async()=>{const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';await rpc('send',{p_peer:id,p_body:v});await draw()});
+}
+const views={home,reels:reelsPage,add,chats,profile:()=>userPage(me.id)};
 (async()=>{
  if(!tg.initData){$('#view').innerHTML='<p class="center mute">Open this app inside Telegram</p>';return}
- try{me=await rpc('login');go('home')}catch(e){$('#view').innerHTML=`<p class="center">${esc(e.message)}</p>`}
+ try{
+  me=await rpc('login');
+  const sp=tg.initDataUnsafe.start_param||'';
+  const dest=sp[0]==='u'?()=>userPage(+sp.slice(1)):sp[0]==='p'?()=>postPage(0,+sp.slice(1)):null;
+  if(dest){mark('home');cur=home;show(dest)}else go('home');
+ }catch(e){$('#view').innerHTML=`<p class="center">${esc(e.message)}</p>`}
 })();
 </script>
 </body>
