@@ -22,7 +22,6 @@ nav button.add b{color:#fff;background:var(--acc);border-radius:12px;width:44px;
 .av.big{width:88px;height:88px;margin-bottom:8px}
 .tag{margin-left:auto;color:var(--gold)}
 .media{width:100%;max-height:70vh;object-fit:cover;display:block;background:#000}
-.lock{height:240px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:#000}
 .cap{padding:8px 12px 12px}
 input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;font:inherit;margin-bottom:10px}
 .pri{width:100%;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;margin-bottom:8px}
@@ -38,17 +37,47 @@ h2{margin:6px 0 12px;font-size:18px}
 .msg{max-width:78%;padding:8px 12px;border-radius:14px;margin-bottom:6px;background:var(--card);word-break:break-word}
 .msg.me{margin-left:auto;background:var(--acc)}
 #toast{position:fixed;left:12px;right:12px;top:12px;padding:10px 14px;border-radius:10px;display:none;z-index:9}
+:root{--fs:15px}
+body{font-size:var(--fs)}
+body.light{--bg:#f3f4f8;--card:#fff;--line:#e2e4ec;--text:#14151a;--mute:#6b7085}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.msg.me{color:#fff}
+.grow{flex:1;min-width:0}
+.top{padding:4px 0 10px}
+.ib{background:none;border:0;color:var(--text);font-size:22px;padding:4px 8px}
+.row .pri{margin:0}
+.sm.alt{background:var(--card);border:1px solid var(--line);color:var(--text)}
+label.sm{display:inline-block}
+.ph{padding:4px 0 8px;gap:16px}
+.ph .av.big{margin:0}
+.un{font-size:18px;font-weight:700;margin-bottom:8px}
+.cnt{display:flex;gap:20px}
+.cnt div{text-align:center;font-size:12px;color:var(--mute)}
+.cnt b{display:block;font-size:17px;color:var(--text)}
+.vf{display:inline-block;width:15px;height:15px;line-height:15px;border-radius:50%;background:#2f9bff;color:#fff;font-size:10px;font-style:normal;font-weight:700;text-align:center;margin-left:4px;vertical-align:1px}
+.acts{display:flex;gap:4px;padding:2px 6px}
+.ab{background:none;border:0;color:var(--mute);font:inherit;padding:8px}
+.ab.lk{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:10px}
+.cell{position:relative;aspect-ratio:1;background:var(--line);overflow:hidden}
+.cell img,.cell video{width:100%;height:100%;object-fit:cover;display:block}
+.cell .bl{filter:blur(8px);transform:scale(1.2)}
+.lc{position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 0 4px #000}
+.lock{position:relative;min-height:240px;background:#222;overflow:hidden}
+.lock img{filter:blur(16px);transform:scale(1.25)}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:18px}
+.av.sys{display:flex;align-items:center;justify-content:center;font-size:18px}
+.tl{text-align:left}
 </style>
 </head>
 <body>
 <div id="toast"></div>
 <div id="view"></div>
 <nav>
-<button data-t="home" onclick="go('home')"><b>⌂</b>Home</button>
+<button data-t="home" onclick="go('home')"><b>⌂</b></button>
 <button data-t="add" class="add" onclick="go('add')"><b>+</b>Post</button>
 <button data-t="chats" onclick="go('chats')"><b>✉</b>Chats</button>
 <button data-t="profile" onclick="go('profile')"><b>☺</b>Profile</button>
-<button data-t="settings" onclick="go('settings')"><b>⚙</b>Settings</button>
 </nav>
 <script>
 const tg=Telegram.WebApp;
@@ -68,24 +97,113 @@ const run=fn=>async(...a)=>{try{return await fn(...a)}catch(e){toast(e.message||
 const upload=async f=>{const p=crypto.randomUUID()+'.'+(f.name.split('.').pop()||'bin');const{error}=await sb.storage.from('media').upload(p,f,{contentType:f.type});if(error)throw error;return sb.storage.from('media').getPublicUrl(p).data.publicUrl};
 let me,timer;
 const mark=t=>{clearInterval(timer);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
-const go=t=>{mark(t);run(views[t])()};
-const media=p=>p.locked?`<div class="lock"><span class="mute">Paid post</span><button class="sm" onclick="unlock(${p.id})">Unlock for ${p.price} ★</button></div>`:p.kind==='video'?`<video class="media" src="${esc(p.url)}" controls playsinline preload="metadata"></video>`:`<img class="media" src="${esc(p.url)}" loading="lazy">`;
-const card=p=>`<div class="card"><div class="row"><img class="av" src="${esc(p.avatar)}" onerror="this.style.visibility='hidden'"><b${p.uid===me.id?'':` onclick="openChat(${p.uid})"`}>${esc(p.name)}</b>${p.price?`<span class="tag">${p.price} ★</span>`:''}</div>${media(p)}<div class="cap">${esc(p.caption)}</div></div>`;
+let H=[],tm;
+const pref=(()=>{try{return JSON.parse(localStorage.getItem('pref')||'{}')}catch(e){return{}}})();
+const applyPref=()=>{document.body.classList.toggle('light',pref.t==='light');document.body.style.setProperty('--fs',(pref.s||15)+'px')};
+const setPref=(k,v)=>{pref[k]=v;try{localStorage.setItem('pref',JSON.stringify(pref))}catch(e){}applyPref()};
+applyPref();
+const P={},APP=location.href.split(/[?#]/)[0];
+const go=t=>{mark(t);H=[views[t]];run(views[t])()};
+const show=f=>{clearInterval(timer);H.push(f);run(f)()};
+const back=()=>{clearInterval(timer);H.pop();const f=H[H.length-1];f?run(f)():go('home')};
+const refresh=()=>{const f=H[H.length-1];if(f)run(f)()};
+const when=d=>new Date(d).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+const vf=u=>u.verified?'<i class="vf">✓</i>':'';
+const av=u=>`<img class="av" src="${esc(u.avatar)}" onerror="this.style.visibility='hidden'">`;
+const bar=(t,r='')=>`<div class="row top"><button class="ib" onclick="back()">←</button><b class="grow">${t}</b>${r}</div>`;
+const sh=t=>tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(APP)+'&text='+encodeURIComponent(t));
+const shp=id=>{const p=P[id];sh((p.caption?p.caption+' — ':'')+'@'+(p.username||p.name))};
+const shu=()=>sh('@'+(me.username||me.name)+' on Social');
+const fbtn=u=>`<button class="sm fb${u.following?' alt':''}" data-u="${u.id}" onclick="event.stopPropagation();tf(${u.id},!this.classList.contains('alt'))">${u.following?'Unfollow':'Follow'}</button>`;
+const tf=run(async(id,on)=>{await rpc('follow',{p_id:id,p_state:on});document.querySelectorAll(`.fb[data-u="${id}"]`).forEach(b=>{b.classList.toggle('alt',on);b.textContent=on?'Unfollow':'Follow'})});
+const urow=(u,x='')=>`<div class="card row" onclick="openProfile(${u.id})">${av(u)}<div class="grow"><div><b>@${esc(u.username||u.name)}</b>${vf(u)}</div><div class="mute">${esc(u.name)}${x}</div></div>${u.id===me.id?'':fbtn(u)}</div>`;
+const openProfile=id=>show(()=>viewProfile(id));
+const openPost=id=>show(()=>postv(id));
+const openChat=id=>show(()=>chat(id));
+const media=p=>p.locked?`<div class="lock">${p.preview?`<img class="media" src="${esc(p.preview)}">`:''}<div class="ov"><span>🔒 ${p.price} ★</span><button class="sm" onclick="unlock(${p.id})">Unlock</button></div></div>`:p.kind==='video'?`<video class="media" src="${esc(p.url)}" controls playsinline preload="metadata"></video>`:`<img class="media" src="${esc(p.url)}" loading="lazy">`;
+const acts=p=>`<div class="acts"><button class="ab${p.liked?' lk':''}" onclick="lk(this,${p.id})"><span class="ic">${p.liked?'♥':'♡'}</span> <span class="n">${p.likes}</span></button><button class="ab" onclick="openPost(${p.id})">💬 ${p.comments}</button><button class="ab" onclick="shp(${p.id})">➤ Share</button></div>`;
+const lk=run(async(b,id)=>{const on=!b.classList.contains('lk'),n=b.querySelector('.n');await rpc('like_post',{p_post:id,p_state:on});b.classList.toggle('lk',on);b.querySelector('.ic').textContent=on?'♥':'♡';n.textContent=+n.textContent+(on?1:-1)});
+const card=p=>{P[p.id]=p;return `<div class="card"><div class="row" onclick="openProfile(${p.uid})">${av(p)}<div class="grow"><b>@${esc(p.username||p.name)}</b>${vf(p)}</div>${p.price?`<span class="tag">${p.price} ★</span>`:''}${p.uid===me.id?'':fbtn({id:p.uid,following:p.following})}</div>${media(p)}${p.locked?'':acts(p)}${p.caption?`<div class="cap">${esc(p.caption)}</div>`:''}</div>`};
+const cell=p=>`<div class="cell" onclick="openPost(${p.id})">${p.locked?(p.preview?`<img class="bl" src="${esc(p.preview)}">`:'')+'<span class="lc">🔒</span>':p.kind==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video><span class="lc">▶</span>`:`<img src="${esc(p.url)}" loading="lazy">`}</div>`;
+const preview=f=>new Promise(r=>{if(!f.type.startsWith('image'))return r('');const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=32;c.height=Math.max(1,Math.round(i.height*32/i.width));c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(async b=>{try{r(await upload(new File([b],'p.jpg',{type:'image/jpeg'})))}catch(e){r('')}},'image/jpeg',.6)};i.onerror=()=>r('');i.src=URL.createObjectURL(f)});
+const buyV=run(async()=>{tg.openInvoice(await rpc('verify_invoice'),s=>{if(s==='paid')setTimeout(run(async()=>{me=await rpc('login');go('profile')}),1500)})});
+async function home(){
+ const l=await rpc('feed');
+ $('#view').innerHTML='<div class="row top"><b class="grow" style="font-size:20px">Social</b><button class="ib" onclick="show(search)">🔍</button></div>'+(l.length?l.map(card).join(''):'<p class="center mute">No posts yet</p>');
+}
+function search(){
+ $('#view').innerHTML=bar('Search')+'<input id="sq" placeholder="Search accounts by name"><div id="sr"></div>';
+ $('#sq').focus();
+ $('#sq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run(async()=>{const v=$('#sq').value.trim();if(!v){$('#sr').innerHTML='';return}const l=await rpc('search_users',{p_q:v});$('#sr').innerHTML=l.length?l.map(u=>urow(u)).join(''):'<p class="center mute">No accounts found</p>'}),300)};
+}
+async function viewProfile(id){
+ const u=await rpc('profile',{p_id:id}),own=id===me.id;
+ if(!u){$('#view').innerHTML=bar('Profile')+'<p class="center mute">Account not found</p>';return}
+ u.posts.forEach(p=>P[p.id]=p);
+ $('#view').innerHTML=(own?'<div class="row top"><b class="grow" style="font-size:20px">Profile</b><button class="ib" onclick="show(settings)">⚙</button></div>':bar(''))
+ +`<div class="row ph"><img class="av big" src="${esc(u.avatar)}" onerror="this.style.visibility='hidden'"><div class="grow"><div class="un">@${esc(u.username||'-')}${vf(u)}</div><div class="cnt"><div><b>${u.posts_n}</b>Posts</div><div onclick="show(()=>flist(${id},'followers'))"><b>${u.followers}</b>Followers</div><div onclick="show(()=>flist(${id},'following'))"><b>${u.following_n}</b>Following</div></div></div></div>`
+ +`<div class="cap"><b>${esc(u.name)}</b><div>${esc(u.bio)}</div></div><div class="row">${own?'<button class="pri alt" onclick="show(editp)">Edit profile</button><button class="pri alt" onclick="shu()">Share profile</button>':`<button class="pri${u.following?' alt':''}" onclick="tf(${id},${!u.following}).then(refresh)">${u.following?'Unfollow':'Follow'}</button><button class="pri alt" onclick="openChat(${id})">Message</button>`}</div>`
+ +(own&&!u.verified?`<div class="row"><button class="pri" onclick="buyV()">✓ Get verified · ${me.verify_price} ★</button></div>`:'')
+ +(u.posts.length?`<div class="grid">${u.posts.map(cell).join('')}</div>`:'<p class="center mute" style="margin-top:20px">No posts yet</p>');
+}
+async function flist(id,k){
+ const l=await rpc('follow_list',{p_id:id,p_kind:k});
+ $('#view').innerHTML=bar(k==='followers'?'Followers':'Following')+(l.length?l.map(u=>urow(u)).join(''):'<p class="center mute">Nobody yet</p>');
+}
+async function postv(id){
+ const p=await rpc('post_get',{p_post:id});
+ if(!p){$('#view').innerHTML=bar('Post')+'<p class="center mute">Post not found</p>';return}
+ $('#view').innerHTML=bar('Post')+card(p)+'<div>'+(p.items||[]).map(c=>`<div class="row">${av(c)}<div class="grow"><b>@${esc(c.username||c.name)}</b>${vf(c)}<div>${esc(c.body)}</div></div></div>`).join('')+'</div>'+(p.locked?'':'<div class="row"><input id="ct" placeholder="Write a comment" style="margin:0"><button class="sm" id="cs">Send</button></div>');
+ if(!p.locked)$('#cs').onclick=run(async()=>{const v=$('#ct').value.trim();if(!v)return;await rpc('comment_add',{p_post:id,p_body:v});refresh()});
+}
+async function chats(){
+ const l=await rpc('chats');
+ const s=[['followers','👥','New followers','Who followed you and when'],['likes','♥','Likes','Likes on your posts']];
+ $('#view').innerHTML='<h2>Chats</h2>'+s.map(([k,i,t,d])=>`<div class="card row" onclick="show(()=>notices('${k}'))"><span class="av sys">${i}</span><div><b>${t}</b><div class="mute">${d}</div></div></div>`).join('')+(l.length?l.map(c=>`<div class="card row" onclick="openChat(${c.id})">${av(c)}<div class="grow"><b>${esc(c.name)}</b><div class="mute">${esc(c.last)}</div></div></div>`).join(''):'<p class="center mute">No conversations yet</p>');
+}
+async function notices(k){
+ const l=await rpc('notices',{p_kind:k}),f=k==='followers';
+ $('#view').innerHTML=bar(f?'New followers':'Likes')+(l.length?l.map(n=>f?urow(n,' · '+when(n.at)):`<div class="card row" onclick="openPost(${n.post})">${av(n)}<div class="grow"><b>@${esc(n.username||n.name)}</b>${vf(n)} liked your post<div class="mute">${when(n.at)}</div></div></div>`).join(''):'<p class="center mute">Nothing yet</p>');
+}
+function editp(){
+ let rm=false;
+ $('#view').innerHTML=bar('Edit profile')+`<div class="center"><img id="ea" class="av big" src="${esc(me.avatar)}" onerror="this.style.visibility='hidden'"><div class="row" style="justify-content:center"><label class="sm" for="pf">Change photo</label><button class="sm alt" id="rp">Remove photo</button></div><input id="pf" type="file" accept="image/*" hidden></div><label class="mute">Name</label><input id="pn" value="${esc(me.name)}"><label class="mute">Username</label><input id="pu" value="${esc(me.username)}" placeholder="username"><label class="mute">Bio</label><textarea id="pb" rows="3" maxlength="200" placeholder="Bio">${esc(me.bio)}</textarea><button class="pri" id="ps">Save</button>`;
+ $('#pf').onchange=e=>{const f=e.target.files[0];if(f){rm=false;$('#ea').src=URL.createObjectURL(f);$('#ea').style.visibility='visible'}};
+ $('#rp').onclick=()=>{rm=true;$('#pf').value='';$('#ea').style.visibility='hidden'};
+ $('#ps').onclick=run(async()=>{const f=$('#pf').files[0];await rpc('update_profile',{p_name:$('#pn').value,p_username:$('#pu').value,p_bio:$('#pb').value,p_avatar:f?await upload(f):'',p_remove:rm&&!f});me=await rpc('login');go('profile')});
+}
+function settings(){
+ $('#view').innerHTML=bar('Settings')+[['🔐 Security','secure'],['👤 Account','account'],['🎨 Appearance','look']].map(([t,f])=>`<button class="pri alt tl" onclick="show(${f})">${t}</button>`).join('');
+}
+function secure(){
+ const has=!!me.email;
+ $('#view').innerHTML=bar('Security')+`<p class="mute" style="margin-bottom:10px">${has?'Email: '+esc(me.email):'Add an email and password to protect this account and open it from another Telegram.'}</p><input id="em" type="email" placeholder="Email" value="${esc(me.email)}"><input id="pw" type="password" placeholder="${has?'New password (leave empty to keep)':'Password (8+ characters)'}">${has?'<input id="cp" type="password" placeholder="Current password">':''}<button class="pri" id="lk">${has?'Save changes':'Protect account'}</button><button class="pri alt" id="rs">Sign in to an existing account</button>`;
+ $('#lk').onclick=run(async()=>{await rpc('link_account',{p_email:$('#em').value,p_password:$('#pw').value,p_current:has?$('#cp').value:null});me=await rpc('login');toast('Saved',1);secure()});
+ $('#rs').onclick=run(async()=>{await rpc('restore_account',{p_email:$('#em').value,p_password:$('#pw').value});me=await rpc('login');go('profile')});
+}
+function account(){
+ const w=me.msg_priv||'all';
+ $('#view').innerHTML=bar('Account')+`<h2>Who can message me</h2><div class="seg" id="mp">${[['all','Everyone'],['followers','My followers'],['none','Nobody']].map(([k,t])=>`<button data-k="${k}" class="${w===k?'on':''}">${t}</button>`).join('')}</div><h2 style="margin-top:20px">Withdraw</h2><p class="mute" style="margin-bottom:10px">Balance: ${me.stars} ★</p><input id="wd" type="number" min="1" placeholder="Stars"><button class="pri" id="wb">Request withdrawal</button>`;
+ $('#mp').onclick=run(async e=>{const k=e.target.dataset.k;if(!k)return;await rpc('set_privacy',{p_who:k});me=await rpc('login');account()});
+ $('#wb').onclick=run(async()=>{await rpc('withdraw',{p_stars:+$('#wd').value});me=await rpc('login');toast('Request sent',1);account()});
+}
+function look(){
+ const s=pref.s||15,l=pref.t==='light';
+ $('#view').innerHTML=bar('Appearance')+`<h2>Theme</h2><div class="seg" id="g1"><button data-t="dark" class="${l?'':'on'}">Dark</button><button data-t="light" class="${l?'on':''}">Light</button></div><h2>Text size</h2><div class="seg" id="g2"><button data-s="-2">A−</button><button class="on">${s}px</button><button data-s="2">A+</button></div>`;
+ $('#g1').onclick=e=>{if(e.target.dataset.t){setPref('t',e.target.dataset.t);look()}};
+ $('#g2').onclick=e=>{if(e.target.dataset.s){setPref('s',Math.min(21,Math.max(11,s+ +e.target.dataset.s)));look()}};
+}
+const profile=()=>viewProfile(me.id);
 const unlock=run(async id=>{
- tg.openInvoice(await rpc('create_invoice',{p_post:id}),s=>{if(s==='paid')setTimeout(()=>go('home'),1500)});
+ tg.openInvoice(await rpc('create_invoice',{p_post:id}),s=>{if(s==='paid')setTimeout(refresh,1500)});
 });
-const openChat=run(async id=>{
- mark('chats');
- $('#view').innerHTML='<div class="row"><button class="sm" onclick="go(\'chats\')">←</button><b id="peer"></b></div><div id="log"></div><div class="row"><input id="txt" placeholder="Message" style="margin:0"><button class="sm" id="snd">Send</button></div>';
+const chat=run(async id=>{
+ $('#view').innerHTML='<div class="row"><button class="sm" onclick="back()">←</button><b id="peer"></b></div><div id="log"></div><div class="row"><input id="txt" placeholder="Message" style="margin:0"><button class="sm" id="snd">Send</button></div>';
  const draw=async()=>{const t=await rpc('thread',{p_peer:id});$('#peer').textContent=t.peer.name;$('#log').innerHTML=t.items.map(m=>`<div class="msg${m.mine?' me':''}">${esc(m.body)}</div>`).join('');$('#view').scrollTop=1e9};
  await draw();
  timer=setInterval(run(draw),4000);
  $('#snd').onclick=run(async()=>{const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';await rpc('send',{p_peer:id,p_body:v});await draw()});
 });
-async function home(){
- const l=await rpc('feed');
- $('#view').innerHTML=l.length?l.map(card).join(''):'<p class="center mute">No posts yet</p>';
-}
 function add(){
  let paid=false;
  $('#view').innerHTML='<h2>New post</h2><input id="file" type="file" accept="image/*,video/*"><textarea id="cap" rows="3" placeholder="Caption"></textarea><div class="seg"><button id="free" class="on">Free</button><button id="paid">Paid</button></div><input id="price" type="number" min="1" placeholder="Price in Stars" style="display:none"><button class="pri" id="pub">Publish</button>';
@@ -98,32 +216,13 @@ function add(){
   if(!f)throw new Error('Choose a photo or video');
   btn.disabled=true;
   try{
-   const url=await upload(f);
-   await rpc('create_post',{p_kind:f.type.startsWith('video')?'video':'photo',p_url:url,p_caption:$('#cap').value,p_price:paid?Math.max(1,+$('#price').value||0):0});
+   const url=await upload(f),pv=paid?await preview(f):'';
+   await rpc('create_post',{p_kind:f.type.startsWith('video')?'video':'photo',p_url:url,p_preview:pv,p_caption:$('#cap').value,p_price:paid?Math.max(1,+$('#price').value||0):0});
    go('home');
   }finally{btn.disabled=false}
  });
 }
-async function chats(){
- const l=await rpc('chats');
- $('#view').innerHTML='<h2>Chats</h2>'+(l.length?l.map(c=>`<div class="card row" onclick="openChat(${c.id})"><img class="av" src="${esc(c.avatar)}" onerror="this.style.visibility='hidden'"><div><b>${esc(c.name)}</b><div class="mute">${esc(c.last)}</div></div></div>`).join(''):'<p class="center mute">No conversations yet</p>');
-}
-function profile(){
- $('#view').innerHTML=`<div class="center"><img class="av big" src="${esc(me.avatar)}" onerror="this.style.visibility='hidden'"><p class="mute" style="margin-bottom:12px">@${esc(me.username||'-')} · ${me.stars} ★</p></div><input id="pf" type="file" accept="image/*"><input id="pn" value="${esc(me.name)}" placeholder="Name"><textarea id="pb" rows="3" placeholder="Bio">${esc(me.bio)}</textarea><button class="pri" id="ps">Save</button>`;
- $('#ps').onclick=run(async()=>{
-  const f=$('#pf').files[0];
-  await rpc('update_profile',{p_name:$('#pn').value,p_avatar:f?await upload(f):'',p_bio:$('#pb').value});
-  me=await rpc('login');
-  go('profile');
- });
-}
-function settings(){
- $('#view').innerHTML=`<h2>Account access</h2><p class="mute" style="margin-bottom:10px">${me.email?'Linked: '+esc(me.email):'Link an email and password to open this account from another Telegram.'}</p><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (8+ characters)"><button class="pri" id="lk">Link to this account</button><button class="pri alt" id="rs">Sign in to an existing account</button><h2 style="margin-top:20px">Withdraw</h2><p class="mute" style="margin-bottom:10px">Balance: ${me.stars} ★</p><input id="wd" type="number" min="1" placeholder="Stars"><button class="pri" id="wb">Request withdrawal</button>`;
- $('#lk').onclick=run(async()=>{await rpc('link_account',{p_email:$('#em').value,p_password:$('#pw').value});me=await rpc('login');toast('Account linked',1);settings()});
- $('#rs').onclick=run(async()=>{await rpc('restore_account',{p_email:$('#em').value,p_password:$('#pw').value});me=await rpc('login');go('profile')});
- $('#wb').onclick=run(async()=>{await rpc('withdraw',{p_stars:+$('#wd').value});me=await rpc('login');toast('Request sent',1);settings()});
-}
-const views={home,add,chats,profile,settings};
+const views={home,add,chats,profile};
 (async()=>{
  if(!tg.initData){$('#view').innerHTML='<p class="center mute">Open this app inside Telegram</p>';return}
  try{me=await rpc('login');go('home')}catch(e){$('#view').innerHTML=`<p class="center">${esc(e.message)}</p>`}
