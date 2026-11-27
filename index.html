@@ -187,7 +187,8 @@ const C=id=>show(()=>commentsPage(id));
 const P=(id,k)=>show(()=>peoplePage(id,k));
 const H=id=>show(()=>chatPage(id));
 const tick=v=>v?TICK:'';
-const img=(u,c='av')=>`<img class="${c}" src="${esc(u)}" onerror="this.style.visibility='hidden'">`;
+const NOAV='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#8b90a3"/><circle cx="12" cy="9" r="4" fill="#fff"/><path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8z" fill="#fff"/></svg>');
+const img=(u,c='av')=>`<img class="${c}" src="${esc(u||NOAV)}" onerror="this.src='${NOAV}'">`;
 const ago=t=>{const s=(Date.now()-new Date(t))/1000;return s<60?'now':s<3600?(s/60|0)+'m':s<86400?(s/3600|0)+'h':(s/86400|0)+'d'};
 const fbtn=p=>p.id===me.id?'':`<button class="sm${p.following?' alt':''}" data-f="${p.id}" onclick="follow(event,${p.id})">${p.following?'Following':'Follow'}</button>`;
 const person=p=>`<div class="row" onclick="U(${p.id})">${img(p.avatar)}<b>@${esc(p.username)}${tick(p.verified)}</b>${fbtn(p)}</div>`;
@@ -265,8 +266,8 @@ function editPage(){
  let avatar=null;
  $('#view').innerHTML=`<div class="center">${img(me.avatar,'av big')}</div><input id="pf" type="file" accept="image/*" hidden><div class="seg"><button onclick="$('#pf').click()">New photo</button><button id="rm">Remove photo</button></div><input id="nm" value="${esc(me.name)}" placeholder="Name"><input id="un" value="${esc(me.username)}" placeholder="Username"><textarea id="pb" rows="3" placeholder="Bio">${esc(me.bio)}</textarea><button class="pri" id="ps">Save</button>`;
  const av=$('.av.big');
- $('#pf').onchange=()=>{const f=$('#pf').files[0];if(f){avatar=f;av.src=URL.createObjectURL(f);av.style.visibility='visible'}};
- $('#rm').onclick=()=>{avatar='';av.style.visibility='hidden'};
+ $('#pf').onchange=()=>{const f=$('#pf').files[0];if(f){avatar=f;av.src=URL.createObjectURL(f)}};
+ $('#rm').onclick=()=>{avatar='';av.src=NOAV};
  $('#ps').onclick=run(async()=>{
   const url=avatar instanceof File?await upload(avatar):avatar;
   await rpc('update_profile',{p_name:$('#nm').value,p_username:$('#un').value,p_avatar:url,p_bio:$('#pb').value});
