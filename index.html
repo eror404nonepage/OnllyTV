@@ -28,7 +28,7 @@ nav svg{width:26px;height:26px}
 .center .av{margin-bottom:12px}
 .thumb{width:40px;height:40px;border-radius:8px;object-fit:cover}
 .vt{margin-left:4px;vertical-align:-2px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:1.25rem;font-weight:700}
+.top{display:flex;justify-content:flex-end;margin-bottom:12px}
 .ico{background:none;border:0;color:var(--text);display:grid;place-items:center;padding:4px}
 .bubble{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;flex:none}
 .bubble.red{background:var(--red)}
@@ -92,6 +92,20 @@ button:disabled{opacity:.5}
 h2{margin:8px 0 12px;font-size:1.2rem;font-weight:700}
 .msg{max-width:78%;padding:8px 12px;border-radius:16px;margin-bottom:6px;background:var(--card);word-break:break-word}
 .msg.me{margin-left:auto;background:var(--acc);color:#fff}
+.set{padding:16px 0}
+.set svg{display:block}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.kv .mute{flex:none}
+.kv span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:var(--acc)}
+.sw.on::after{transform:translateX(18px)}
+#sheet{position:fixed;left:0;right:0;top:0;height:100%;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;z-index:8}
+.panel{width:100%;max-height:100%;overflow-y:auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+input[type=range]{flex:1;padding:0;border:0;background:none;accent-color:var(--acc);margin:0}
+.bal{font-size:2.2rem;font-weight:700;margin:4px 0 18px}
+.plus{color:#2ea043}
 #toast{position:fixed;left:14px;right:14px;top:14px;padding:11px 14px;border-radius:12px;display:none;z-index:9;color:#fff}
 </style>
 </head>
@@ -141,7 +155,9 @@ const ICONS={
  trash:'<path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
  play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',
  vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2M15.5 8.5a5 5 0 0 1 0 7"/>',
- mute:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m23 9-6 6M17 9l6 6"/>'
+ mute:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m23 9-6 6M17 9l6 6"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'
 };
 const ic=(n,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 const TICK='<svg class="vt" viewBox="0 0 24 24" width="15" height="15" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -176,7 +192,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{
 }),{threshold:[0,.6]});
 const watch=sel=>document.querySelectorAll(sel).forEach(el=>io.observe(el));
 const mark=t=>document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-const reset=()=>{clearInterval(timer);io.disconnect();$('#view').className=''};
+const reset=()=>{clearInterval(timer);io.disconnect();$('#view').className='';closeSheet()};
 const show=(fn,root)=>{reset();if(root)hist=[];else if(cur)hist.push(cur);cur=fn;tg.BackButton[hist.length?'show':'hide']();run(fn)()};
 const back=()=>{reset();cur=hist.pop();tg.BackButton[hist.length?'show':'hide']();run(cur)()};
 tg.BackButton.onClick(back);
@@ -190,6 +206,21 @@ const tick=v=>v?TICK:'';
 const NOAV='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#8b90a3"/><circle cx="12" cy="9" r="4" fill="#fff"/><path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8z" fill="#fff"/></svg>');
 const img=(u,c='av')=>`<img class="${c}" src="${esc(u||NOAV)}" onerror="this.src='${NOAV}'">`;
 const ago=t=>{const s=(Date.now()-new Date(t))/1000;return s<60?'now':s<3600?(s/60|0)+'m':s<86400?(s/3600|0)+'h':(s/86400|0)+'d'};
+const dt=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+const device=()=>{
+ const u=navigator.userAgent,m=r=>(u.match(r)||[])[1]||'';
+ const android=m(/Android ([\d.]+)/),ios=m(/OS (\d+[_\d]*) like Mac/),win=m(/Windows NT ([\d.]+)/),mac=m(/Mac OS X (\d+[_\d]*)/);
+ return{
+  ua:u,
+  os:android?'Android '+android:ios?'iOS '+ios.replaceAll('_','.'):win?'Windows '+win:mac?'macOS '+mac.replaceAll('_','.'):/Linux/.test(u)?'Linux':'',
+  device:(m(/Telegram-Android\/[\d.]+ \(([^;)]+)/)||m(/Android [\d.]+; ([^;)]+)/).replace(/\s*Build\/\S*/,'')||m(/(iPhone|iPad|iPod)/)).trim(),
+  platform:tg.platform||'',
+  version:tg.version||'',
+  lang:navigator.language||'',
+  tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'',
+  screen:screen.width+'×'+screen.height
+ };
+};
 const fbtn=p=>p.id===me.id?'':`<button class="sm${p.following?' alt':''}" data-f="${p.id}" onclick="follow(event,${p.id})">${p.following?'Following':'Follow'}</button>`;
 const person=p=>`<div class="row" onclick="U(${p.id})">${img(p.avatar)}<b>@${esc(p.username)}${tick(p.verified)}</b>${fbtn(p)}</div>`;
 const share=(path,text)=>tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(`https://t.me/${BOT}?startapp=${path}`)+'&text='+encodeURIComponent(text));
@@ -214,12 +245,70 @@ const unlock=run(async id=>{
 const verify=run(async()=>{
  tg.openInvoice(await rpc('create_verify_invoice'),s=>{if(s==='paid')setTimeout(run(async()=>{me=await rpc('login');await run(cur)()}),1500)});
 });
-const setDm=run(async v=>{await rpc('set_dm',{p_dm:v});me.dm=v;accountPage()});
-const setTheme=v=>{ls.theme=v;applyPrefs();accountPage()};
-const setSize=v=>{ls.fs=v;applyPrefs();accountPage()};
-const tab=run(async(b,k)=>{
+const closeSheet=()=>$('#sheet')?.remove();
+const fit=()=>{const s=$('#sheet'),v=window.visualViewport;if(s&&v){s.style.top=v.offsetTop+'px';s.style.height=v.height+'px'}};
+window.visualViewport?.addEventListener('resize',fit);
+window.visualViewport?.addEventListener('scroll',fit);
+const sheet=h=>{
+ closeSheet();
+ const s=document.createElement('div');
+ s.id='sheet';
+ s.innerHTML=`<div class="panel">${h}</div>`;
+ s.onclick=e=>{if(e.target===s)closeSheet()};
+ document.body.append(s);
+ fit();
+};
+const block=id=>tg.showConfirm('Block this account?',run(async ok=>{if(!ok)return;await rpc('block_toggle',{p_uid:id});run(cur)()}));
+const unblock=run(async(id,e)=>{if(e)e.stopPropagation();await rpc('block_toggle',{p_uid:id});run(cur)()});
+const PRIV={
+ following:{title:'Who can see the accounts you follow',field:'show_following',opts:[['all','Everyone'],['me','Only me']]},
+ likes:{title:'Who can see your likes',field:'show_likes',opts:[['all','Everyone'],['me','Only me']]},
+ dm:{title:'Who can message you',field:'dm',opts:[['all','Everyone'],['following','People I follow'],['none','Nobody']]}
+};
+const privacy=k=>{
+ const d=PRIV[k];
+ sheet(`<h2>${d.title}</h2>${d.opts.map(([v,t])=>`<div class="item set" onclick="setPrivacy('${k}','${v}')"><span class="grow">${t}</span>${me[d.field]===v?ic('check',20):''}</div>`).join('')}`);
+};
+const setPrivacy=run(async(k,v)=>{await rpc('set_privacy',{['p_'+k]:v});me=await rpc('login');closeSheet()});
+const toggleTheme=row=>{
+ ls.theme=theme()==='dark'?'light':'dark';
+ applyPrefs();
+ row.querySelector('.sw').classList.toggle('on',theme()==='dark');
+};
+const sizeSheet=()=>{
+ sheet(`<h2>Text size</h2><div class="row"><span class="small">A</span><input id="fs" type="range" min="12" max="20" step="1" value="${ls.fs||15}"><span style="font-size:1.5rem">A</span></div>`);
+ $('#fs').oninput=()=>{ls.fs=$('#fs').value;applyPrefs()};
+};
+const FIELDS={
+ name:{label:'Name',max:50,hint:'You can change your name once a day.'},
+ username:{label:'Username',max:24,hint:'3-24 letters, digits or underscores. You can change it once every 5 days.'},
+ bio:{label:'Bio',max:200,hint:'Up to 200 characters.'}
+};
+const saved=async()=>{me=await rpc('login');closeSheet();editPage()};
+const setAvatar=run(async u=>{await rpc('update_profile',{p_avatar:u});await saved()});
+const setGender=run(async g=>{await rpc('update_profile',{p_gender:g});await saved()});
+const pictureSheet=()=>sheet(`<h2>Profile photo</h2><button class="pri alt" onclick="$('#pf').click();closeSheet()">Choose photo</button>${me.avatar?`<button class="pri alt" onclick="setAvatar('')">Remove photo</button>`:''}`);
+const editField=f=>{
+ if(f==='gender')return sheet(`<h2>Gender</h2><div class="seg">${[['male','Male'],['female','Female']].map(([g,t])=>`<button class="${me.gender===g?'on':''}" onclick="setGender('${g}')">${t}</button>`).join('')}</div>`);
+ const d=FIELDS[f];
+ sheet(`<h2>${d.label}</h2>${f==='bio'?`<textarea id="sv" rows="4" maxlength="${d.max}">${esc(me.bio)}</textarea>`:`<input id="sv" maxlength="${d.max}" value="${esc(me[f])}">`}<p class="small mute" id="hint" style="margin-bottom:12px">${d.hint}</p><button class="pri" id="ok">Save</button>`);
+ $('#sv').focus();
+ $('#ok').onclick=async()=>{
+  const b=$('#ok'),h=$('#hint'),v=$('#sv').value.trim();
+  b.disabled=true;
+  try{
+   await rpc('update_profile',{['p_'+f]:f==='username'?v.replace(/^@/,''):v});
+   await saved();
+  }catch(e){
+   h.textContent=e.message;
+   h.style.color='var(--red)';
+   b.disabled=false;
+  }
+ };
+};
+const tab=run(async(b,k,id)=>{
  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
- fill(await rpc('feed',k?{p_liked:true}:{p_uid:me.id}));
+ fill(await rpc('feed',k?{p_liked:true,p_uid:id}:{p_uid:id}));
 });
 const toggleSound=b=>{reelMuted=!reelMuted;document.querySelectorAll('.reel video').forEach(v=>v.muted=reelMuted);b.innerHTML=ic(reelMuted?'mute':'vol',22)};
 const delComment=id=>tg.showConfirm('Delete this comment?',run(async ok=>{if(!ok)return;await rpc('delete_comment',{p_id:id});myCommentsPage()}));
@@ -250,7 +339,7 @@ async function userPage(id){
  const [u,l]=await Promise.all([rpc('profile',{p_uid:id}),rpc('feed',{p_uid:id})]);
  if(!u){$('#view').innerHTML='<p class="center mute">Account not available</p>';return}
  const mine=u.id===me.id;
- $('#view').innerHTML=`${mine?`<div class="top"><b>Profile</b><button class="ico" aria-label="Settings" onclick="show(settingsPage)">${ic('gear')}</button></div>`:''}<div class="head">${img(u.avatar,'av big')}<div class="who"><div class="nm">${esc(u.name)}</div><div class="un">@${esc(u.username)}${tick(u.verified)}</div><div class="stats"><div><b>${u.posts}</b><span>Posts</span></div><div onclick="P(${u.id},'followers')"><b>${u.followers}</b><span>Followers</span></div><div onclick="P(${u.id},'following')"><b>${u.following}</b><span>Following</span></div></div></div></div>${u.bio?`<p class="bio">${esc(u.bio)}</p>`:''}${mine?`<div class="seg"><button onclick="show(editPage)">Edit profile</button><button onclick="share('u${u.id}','@${esc(u.username)}')">Share profile</button></div>${u.verified?'':`<button class="pri" onclick="verify()">Get verified · ${u.verify_price} ★</button>`}<div class="tabs"><button class="on" aria-label="Posts" onclick="tab(this,0)">${ic('grid')}</button><button aria-label="Liked" onclick="tab(this,1)">${ic('heart')}</button></div>`:`<div class="seg"><button data-f="${u.id}" onclick="follow(event,${u.id}).then(()=>run(cur)())">${u.is_following?'Following':'Follow'}</button><button onclick="H(${u.id})">Message</button></div>`}<div id="tabc"></div>`;
+ $('#view').innerHTML=`${mine?`<div class="top"><button class="ico" aria-label="Settings" onclick="show(settingsPage)">${ic('gear')}</button></div>`:''}<div class="head">${img(u.avatar,'av big')}<div class="who"><div class="nm">${esc(u.name)}</div><div class="un">@${esc(u.username)}${tick(u.verified)}</div><div class="stats"><div><b>${u.posts}</b><span>Posts</span></div><div onclick="P(${u.id},'followers')"><b>${u.followers}</b><span>Followers</span></div><div${u.following_visible?` onclick="P(${u.id},'following')"`:''}><b>${u.following}</b><span>Following</span></div></div></div></div>${u.bio?`<p class="bio">${esc(u.bio)}</p>`:''}${mine?`<div class="seg"><button onclick="show(editPage)">Edit profile</button><button onclick="share('u${u.id}','@${esc(u.username)}')">Share profile</button></div>${u.verified?'':`<button class="pri" onclick="verify()">Get verified · ${u.verify_price} ★</button>`}`:u.blocked?`<div class="seg"><button onclick="unblock(${u.id})">Unblock</button></div>`:`<div class="seg"><button data-f="${u.id}" onclick="follow(event,${u.id}).then(()=>run(cur)())">${u.is_following?'Following':'Follow'}</button><button onclick="H(${u.id})">Message</button><button onclick="block(${u.id})">Block</button></div>`}${!u.blocked&&u.likes_visible?`<div class="tabs"><button class="on" aria-label="Posts" onclick="tab(this,0,${u.id})">${ic('grid')}</button><button aria-label="Liked" onclick="tab(this,1,${u.id})">${ic('heart')}</button></div>`:''}<div id="tabc"></div>`;
  fill(l);
 }
 async function postPage(i,id){
@@ -263,30 +352,53 @@ async function peoplePage(id,kind){
  $('#view').innerHTML=`<h2>${kind==='followers'?'Followers':'Following'}</h2>`+(l.map(person).join('')||'<p class="center mute">Nobody yet</p>');
 }
 function editPage(){
- let avatar=null;
- $('#view').innerHTML=`<div class="center">${img(me.avatar,'av big')}</div><input id="pf" type="file" accept="image/*" hidden><div class="seg"><button onclick="$('#pf').click()">New photo</button><button id="rm">Remove photo</button></div><input id="nm" value="${esc(me.name)}" placeholder="Name"><input id="un" value="${esc(me.username)}" placeholder="Username"><textarea id="pb" rows="3" placeholder="Bio">${esc(me.bio)}</textarea><button class="pri" id="ps">Save</button>`;
- const av=$('.av.big');
- $('#pf').onchange=()=>{const f=$('#pf').files[0];if(f){avatar=f;av.src=URL.createObjectURL(f)}};
- $('#rm').onclick=()=>{avatar='';av.src=NOAV};
- $('#ps').onclick=run(async()=>{
-  const url=avatar instanceof File?await upload(avatar):avatar;
-  await rpc('update_profile',{p_name:$('#nm').value,p_username:$('#un').value,p_avatar:url,p_bio:$('#pb').value});
-  me=await rpc('login');
-  back();
- });
+ const gender=me.gender?me.gender[0].toUpperCase()+me.gender.slice(1):'Not set';
+ const rows=[['Name','name',esc(me.name)],['Username','username','@'+esc(me.username)],['Bio','bio',esc(me.bio)||'Add a bio'],['Gender','gender',gender]];
+ $('#view').innerHTML=`<div class="center">${img(me.avatar,'av big')}</div><div class="center"><button class="sm alt" onclick="pictureSheet()">Edit Picture</button></div><input id="pf" type="file" accept="image/*" hidden>${rows.map(([l,f,v])=>`<div class="kv" onclick="editField('${f}')"><span class="mute">${l}</span><span>${v}</span></div>`).join('')}`;
+ $('#pf').onchange=run(async()=>{const f=$('#pf').files[0];if(f)await setAvatar(await upload(f))});
 }
 function settingsPage(){
- $('#view').innerHTML='<h2>Settings</h2><button class="pri alt" onclick="show(importantPage)">Important settings</button><button class="pri alt" onclick="show(accountPage)">Account settings</button><button class="pri alt" onclick="show(myCommentsPage)">My comments</button><button class="pri alt" onclick="show(myPostsPage)">My posts</button>';
+ const row=(fn,t,r=`<span class="mute">${ic('chev',18)}</span>`)=>`<div class="item set" onclick="${fn}"><span class="grow">${t}</span>${r}</div>`;
+ $('#view').innerHTML=[
+  row('show(walletPage)','Wallet'),
+  row('show(accountPage)','Account'),
+  row('show(historyPage)','Account history'),
+  row('show(devicesPage)','Your devices'),
+  row('show(blockedPage)','Blocked accounts'),
+  row('show(myCommentsPage)','Comments'),
+  row('show(myPostsPage)','Posts'),
+  row("privacy('following')",'Following list'),
+  row("privacy('likes')",'Likes'),
+  row("privacy('dm')",'Messages'),
+  row('toggleTheme(this)','Appearance',`<span class="mute">Dark mode</span><span class="sw${theme()==='dark'?' on':''}"></span>`),
+  row('sizeSheet()','Text size')
+ ].join('');
 }
-function importantPage(){
- $('#view').innerHTML=`<h2>Account security</h2><p class="mute" style="margin-bottom:10px">${me.email?'Email: '+esc(me.email):'Add an email and password to protect your account and open it from another Telegram.'}</p>${me.email?'<input id="cp" type="password" placeholder="Current password">':''}<input id="em" type="email" placeholder="Email" value="${esc(me.email)}"><input id="pw" type="password" placeholder="${me.email?'New password (leave empty to keep)':'Password (8+ characters)'}"><button class="pri" id="sc">Save</button><h2 style="margin-top:20px">Sign in to an existing account</h2><input id="em2" type="email" placeholder="Email"><input id="pw2" type="password" placeholder="Password"><button class="pri alt" id="rs">Sign in</button><h2 style="margin-top:20px">Wallet</h2><p class="mute" style="margin-bottom:10px">Balance: ${me.stars} ★</p><input id="wd" type="number" min="1" placeholder="Stars"><button class="pri" id="wb">Request withdrawal</button>`;
- $('#sc').onclick=run(async()=>{await rpc('set_credentials',{p_current:$('#cp')?.value||'',p_email:$('#em').value,p_password:$('#pw').value});me=await rpc('login');toast('Saved',1);importantPage()});
- $('#rs').onclick=run(async()=>{await rpc('restore_account',{p_email:$('#em2').value,p_password:$('#pw2').value});me=await rpc('login');go('profile')});
- $('#wb').onclick=run(async()=>{await rpc('withdraw',{p_stars:+$('#wd').value});me=await rpc('login');toast('Request sent',1);importantPage()});
+async function walletPage(){
+ const w=await rpc('wallet');
+ const kind={sale:'Sale',unlock:'Unlocked a post',verify:'Verified badge',withdraw:'Withdrawal'};
+ $('#view').innerHTML=`<div class="center"><div class="mute">Balance</div><div class="bal">${w.stars} ★</div></div><input id="wd" type="number" min="1" placeholder="Stars to withdraw"><button class="pri" id="wb">Request withdrawal</button><h2 style="margin-top:20px">Transactions</h2>`+(w.items.map(t=>`<div class="item"><div class="grow"><div>${kind[t.kind]}${t.status?' · '+t.status:''}</div><div class="mute small">${dt(t.created)}</div></div><b class="${t.stars>0?'plus':''}">${t.stars>0?'+':''}${t.stars} ★</b></div>`).join('')||'<p class="center mute">No transactions yet</p>');
+ $('#wb').onclick=run(async()=>{await rpc('withdraw',{p_stars:+$('#wd').value});toast('Request sent',1);walletPage()});
 }
 function accountPage(){
- const seg=(items,sel,fn)=>`<div class="seg">${items.map(([v,t])=>`<button class="${v==sel?'on':''}" onclick="${fn}('${v}')">${t}</button>`).join('')}</div>`;
- $('#view').innerHTML=`<h2>Who can message me</h2>${seg([['all','Everyone'],['following','People I follow'],['none','Nobody']],me.dm,'setDm')}<h2>Appearance</h2>${seg([['dark','Dark'],['light','Light']],theme(),'setTheme')}<h2>Text size</h2>${seg([['13','Small'],['15','Medium'],['17','Large']],ls.fs||'15','setSize')}`;
+ $('#view').innerHTML=`<h2>Account</h2><p class="mute" style="margin-bottom:10px">${me.email?'Email: '+esc(me.email):'Add an email and password to protect your account and open it from another Telegram.'}</p>${me.email?'<input id="cp" type="password" placeholder="Current password">':''}<input id="em" type="email" placeholder="Email" value="${esc(me.email)}"><input id="pw" type="password" placeholder="${me.email?'New password (leave empty to keep)':'Password (8+ characters)'}"><button class="pri" id="sc">Save</button><h2 style="margin-top:20px">Sign in to an existing account</h2><input id="em2" type="email" placeholder="Email"><input id="pw2" type="password" placeholder="Password"><button class="pri alt" id="rs">Sign in</button>`;
+ $('#sc').onclick=run(async()=>{await rpc('set_credentials',{p_current:$('#cp')?.value||'',p_email:$('#em').value,p_password:$('#pw').value});me=await rpc('login');toast('Saved',1);accountPage()});
+ $('#rs').onclick=run(async()=>{await rpc('restore_account',{p_email:$('#em2').value,p_password:$('#pw2').value});me=await rpc('login',{p_dev:device()});go('profile')});
+}
+async function historyPage(){
+ const l=await rpc('my_history');
+ $('#view').innerHTML='<h2>Account history</h2>'+l.map(h=>`<div class="item"><div class="grow"><div>${esc(h.label)}</div><div class="mute small">${dt(h.created)}</div></div></div>`).join('');
+}
+async function devicesPage(){
+ const l=await rpc('my_devices');
+ $('#view').innerHTML='<h2>Your devices</h2>'+(l.map(d=>{
+  const i=d.info;
+  return`<div class="item"><div class="grow"><b>${esc(i.device||i.platform||'Unknown device')}</b><div class="mute small">${esc(i.os||'Unknown OS')} · Telegram ${esc(i.platform)} ${esc(i.version)}</div><div class="mute small">IP ${esc(d.ip)}</div><div class="mute small">${esc([i.lang,i.tz,i.screen].filter(Boolean).join(' · '))}</div><div class="mute small">First seen ${dt(d.first_seen)}</div><div class="mute small">Last active ${dt(d.last_seen)} · ${d.visits} visits</div></div></div>`;
+ }).join('')||'<p class="center mute">No devices yet</p>');
+}
+async function blockedPage(){
+ const l=await rpc('people',{p_kind:'blocked'});
+ $('#view').innerHTML='<h2>Blocked accounts</h2>'+(l.map(p=>`<div class="row" onclick="U(${p.id})">${img(p.avatar)}<b>@${esc(p.username)}${tick(p.verified)}</b><button class="sm alt" onclick="unblock(${p.id},event)">Unblock</button></div>`).join('')||'<p class="center mute">No blocked accounts</p>');
 }
 async function myCommentsPage(){
  const l=await rpc('my_comments');
@@ -348,7 +460,7 @@ const views={home,reels:reelsPage,add,chats,profile:()=>userPage(me.id)};
 (async()=>{
  if(!tg.initData){$('#view').innerHTML='<p class="center mute">Open this app inside Telegram</p>';return}
  try{
-  me=await rpc('login');
+  me=await rpc('login',{p_dev:device()});
   const sp=tg.initDataUnsafe.start_param||'';
   const dest=sp[0]==='u'?()=>userPage(+sp.slice(1)):sp[0]==='p'?()=>postPage(0,+sp.slice(1)):null;
   if(dest){mark('home');cur=home;show(dest)}else go('home');
