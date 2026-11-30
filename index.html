@@ -75,7 +75,6 @@ nav svg{width:26px;height:26px}
 .meta .vw{display:flex;margin:6px 0 0;color:#fff}
 .snd{position:absolute;top:12px;right:12px;z-index:3;background:rgba(0,0,0,.45);border:0;color:#fff;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
 .item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.item .cell{width:56px;height:56px;border-radius:10px;flex:none}
 .grow{flex:1;min-width:0}
 .small{font-size:.85rem}
 input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font:inherit;margin-bottom:10px}
@@ -269,7 +268,18 @@ const privacy=k=>{
  const d=PRIV[k];
  sheet(`<h2>${d.title}</h2>${d.opts.map(([v,t])=>`<div class="item set" onclick="setPrivacy('${k}','${v}')"><span class="grow">${t}</span>${me[d.field]===v?ic('check',20):''}</div>`).join('')}`);
 };
-const setPrivacy=run(async(k,v)=>{await rpc('set_privacy',{['p_'+k]:v});me=await rpc('login');closeSheet()});
+const setPrivacy=run(async(k,v)=>{await rpc('set_privacy',{['p_'+k]:v});me=await rpc('login');closeSheet();await settingsPage()});
+const digits=el=>{const v=el.value.replace(/\D/g,'');if(v!==el.value)el.value=v};
+const clean=(el,mail)=>{
+ let v=el.value.replace(/[^!-~]/g,'');
+ if(mail){
+  v=v.toLowerCase();
+  const i=v.indexOf('@');
+  if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replaceAll('@','');
+ }
+ if(v!==el.value)el.value=v;
+};
+const NOAUTO='autocapitalize="none" autocorrect="off" spellcheck="false"';
 const toggleTheme=row=>{
  ls.theme=theme()==='dark'?'light':'dark';
  applyPrefs();
@@ -312,7 +322,6 @@ const tab=run(async(b,k,id)=>{
 });
 const toggleSound=b=>{reelMuted=!reelMuted;document.querySelectorAll('.reel video').forEach(v=>v.muted=reelMuted);b.innerHTML=ic(reelMuted?'mute':'vol',22)};
 const delComment=id=>tg.showConfirm('Delete this comment?',run(async ok=>{if(!ok)return;await rpc('delete_comment',{p_id:id});myCommentsPage()}));
-const delPost=id=>tg.showConfirm('Delete this post?',run(async ok=>{if(!ok)return;await rpc('delete_post',{p_post:id});myPostsPage()}));
 async function home(){
  const l=await rpc('feed');
  $('#view').innerHTML=`<div class="search" onclick="show(searchPage)">${ic('search',20)}<span>Search</span></div>`+(l.length?l.map(card).join(''):'<p class="center mute">No posts yet</p>');
@@ -357,32 +366,41 @@ function editPage(){
  $('#view').innerHTML=`<div class="center">${img(me.avatar,'av big')}</div><div class="center"><button class="sm alt" onclick="pictureSheet()">Edit Picture</button></div><input id="pf" type="file" accept="image/*" hidden>${rows.map(([l,f,v])=>`<div class="kv" onclick="editField('${f}')"><span class="mute">${l}</span><span>${v}</span></div>`).join('')}`;
  $('#pf').onchange=run(async()=>{const f=$('#pf').files[0];if(f)await setAvatar(await upload(f))});
 }
-function settingsPage(){
- const row=(fn,t,r=`<span class="mute">${ic('chev',18)}</span>`)=>`<div class="item set" onclick="${fn}"><span class="grow">${t}</span>${r}</div>`;
+async function settingsPage(){
+ const c=await rpc('my_counts');
+ const chev=`<span class="mute">${ic('chev',18)}</span>`;
+ const val=v=>`<span class="mute">${v}</span>${chev}`;
+ const choice=k=>PRIV[k].opts.find(([v])=>v===me[PRIV[k].field])[1];
+ const row=(fn,t,r)=>`<div class="item set" onclick="${fn}"><span class="grow">${t}</span>${r}</div>`;
  $('#view').innerHTML=[
-  row('show(walletPage)','Wallet'),
-  row('show(accountPage)','Account'),
-  row('show(historyPage)','Account history'),
-  row('show(devicesPage)','Your devices'),
-  row('show(blockedPage)','Blocked accounts'),
-  row('show(myCommentsPage)','Comments'),
-  row('show(myPostsPage)','Posts'),
-  row("privacy('following')",'Following list'),
-  row("privacy('likes')",'Likes'),
-  row("privacy('dm')",'Messages'),
+  row('show(walletPage)','Wallet',chev),
+  row('show(accountPage)','Account',chev),
+  row('show(historyPage)','Account history',chev),
+  row('show(devicesPage)','Your devices',chev),
+  row('show(blockedPage)','Blocked accounts',val(c.blocked)),
+  row('show(myCommentsPage)','Comments',val(c.comments)),
+  row("privacy('following')",'Following list',val(choice('following'))),
+  row("privacy('likes')",'Likes',val(choice('likes'))),
+  row("privacy('dm')",'Messages',val(choice('dm'))),
   row('toggleTheme(this)','Appearance',`<span class="mute">Dark mode</span><span class="sw${theme()==='dark'?' on':''}"></span>`),
-  row('sizeSheet()','Text size')
+  row('sizeSheet()','Text size',chev)
  ].join('');
 }
 async function walletPage(){
  const w=await rpc('wallet');
  const kind={sale:'Sale',unlock:'Unlocked a post',verify:'Verified badge',withdraw:'Withdrawal'};
- $('#view').innerHTML=`<div class="center"><div class="mute">Balance</div><div class="bal">${w.stars} ★</div></div><input id="wd" type="number" min="1" placeholder="Stars to withdraw"><button class="pri" id="wb">Request withdrawal</button><h2 style="margin-top:20px">Transactions</h2>`+(w.items.map(t=>`<div class="item"><div class="grow"><div>${kind[t.kind]}${t.status?' · '+t.status:''}</div><div class="mute small">${dt(t.created)}</div></div><b class="${t.stars>0?'plus':''}">${t.stars>0?'+':''}${t.stars} ★</b></div>`).join('')||'<p class="center mute">No transactions yet</p>');
+ $('#view').innerHTML=`<div class="center"><div class="mute">Balance</div><div class="bal">${w.stars} ★</div></div><input id="wd" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Stars to withdraw" oninput="digits(this)"><button class="pri" id="wb">Request withdrawal</button><h2 style="margin-top:20px">Transactions</h2>`+(w.items.map(t=>`<div class="item"><div class="grow"><div>${kind[t.kind]}${t.status?' · '+t.status:''}</div><div class="mute small">${dt(t.created)}</div></div><b class="${t.stars>0?'plus':''}">${t.stars>0?'+':''}${t.stars} ★</b></div>`).join('')||'<p class="center mute">No transactions yet</p>');
  $('#wb').onclick=run(async()=>{await rpc('withdraw',{p_stars:+$('#wd').value});toast('Request sent',1);walletPage()});
 }
 function accountPage(){
- $('#view').innerHTML=`<h2>Account</h2><p class="mute" style="margin-bottom:10px">${me.email?'Email: '+esc(me.email):'Add an email and password to protect your account and open it from another Telegram.'}</p>${me.email?'<input id="cp" type="password" placeholder="Current password">':''}<input id="em" type="email" placeholder="Email" value="${esc(me.email)}"><input id="pw" type="password" placeholder="${me.email?'New password (leave empty to keep)':'Password (8+ characters)'}"><button class="pri" id="sc">Save</button><h2 style="margin-top:20px">Sign in to an existing account</h2><input id="em2" type="email" placeholder="Email"><input id="pw2" type="password" placeholder="Password"><button class="pri alt" id="rs">Sign in</button>`;
- $('#sc').onclick=run(async()=>{await rpc('set_credentials',{p_current:$('#cp')?.value||'',p_email:$('#em').value,p_password:$('#pw').value});me=await rpc('login');toast('Saved',1);accountPage()});
+ $('#view').innerHTML=`<h2>Account</h2><p class="mute" style="margin-bottom:10px">${me.email?'Email: '+esc(me.email):'Add an email and password to protect your account and open it from another Telegram.'}</p>${me.email?`<input id="cp" type="password" placeholder="Current password" ${NOAUTO} oninput="clean(this)">`:''}<input id="em" type="email" placeholder="Email" value="${esc(me.email)}" ${NOAUTO} oninput="clean(this,1)"><input id="pw" type="password" placeholder="${me.email?'New password (leave empty to keep)':'Password'}" ${NOAUTO} oninput="clean(this)"><button class="pri" id="sc">Save</button><h2 style="margin-top:20px">Sign in to an existing account</h2><input id="em2" type="email" placeholder="Email" ${NOAUTO} oninput="clean(this,1)"><input id="pw2" type="password" placeholder="Password" ${NOAUTO} oninput="clean(this)"><button class="pri alt" id="rs">Sign in</button>`;
+ $('#sc').onclick=run(async()=>{
+  if(!/^[^@]+@[^@]+$/.test($('#em').value))throw new Error('Email must contain one @');
+  await rpc('set_credentials',{p_current:$('#cp')?.value||'',p_email:$('#em').value,p_password:$('#pw').value});
+  me=await rpc('login');
+  toast('Saved',1);
+  accountPage();
+ });
  $('#rs').onclick=run(async()=>{await rpc('restore_account',{p_email:$('#em2').value,p_password:$('#pw2').value});me=await rpc('login',{p_dev:device()});go('profile')});
 }
 async function historyPage(){
@@ -403,10 +421,6 @@ async function blockedPage(){
 async function myCommentsPage(){
  const l=await rpc('my_comments');
  $('#view').innerHTML='<h2>My comments</h2>'+(l.map(c=>`<div class="item"><div class="grow" onclick="show(()=>postPage(0,${c.post}))"><div>${esc(c.body)}</div><div class="mute small">on @${esc(c.owner)}${c.caption?' · '+esc(c.caption):''} · ${ago(c.created)}</div></div><button class="ico" aria-label="Delete" onclick="delComment(${c.id})">${ic('trash',20)}</button></div>`).join('')||'<p class="center mute">No comments yet</p>');
-}
-async function myPostsPage(){
- const l=await rpc('feed',{p_uid:me.id});
- $('#view').innerHTML='<h2>My posts</h2>'+(l.map(p=>`<div class="item"><div class="cell">${p.kind==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video>`:`<img src="${esc(p.url)}">`}</div><div class="grow"><div>${esc(p.caption)||'No caption'}</div><div class="mute small">${p.views} views · ${p.likes} likes · ${p.comments} comments${p.price?' · '+p.price+' ★':''}</div></div><button class="ico" aria-label="Delete" onclick="delPost(${p.id})">${ic('trash',20)}</button></div>`).join('')||'<p class="center mute">No posts yet</p>');
 }
 function add(){
  let paid=false;
